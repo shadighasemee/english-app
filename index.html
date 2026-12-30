@@ -361,13 +361,19 @@ const prog=k=>{const l=S.sec[k];
 
 /* ---------- speech ---------- */
 let tts=null,dict=null,sample=null;
-const webDict=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null;
-  const st=on=>{const m=document.getElementById("mic");if(m)m.classList.toggle("on",on)};
-  return {web:1,start:()=>new Promise((res,rej)=>{try{rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
-      rec.onresult=e=>{const t=Array.from(e.results).map(r=>r[0].transcript).join(" ");const ta=document.getElementById("msg");if(ta)ta.value=(ta.value+" "+t).trim()};
-      rec.onerror=e=>{st(false);const er=document.getElementById("err");if(er)er.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"اجازهٔ میکروفون داده نشد. از میکروفونِ کیبورد گوشی استفاده کن.":"صدایی شنیده نشد، دوباره بزن."};
-      rec.onend=()=>st(false);rec.start();st(true);res()}catch(e){st(false);rej(e)}}),
-    stop:()=>{try{rec&&rec.stop()}catch(e){}st(false);return Promise.resolve()}}};
+const webDict=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,base="",fin="",endR=null,silT=null,live=false;
+  const st=on=>{live=on;const m=document.getElementById("mic");if(m)m.classList.toggle("on",on)};
+  const put=t=>{const ta=document.getElementById("msg");if(ta)ta.value=(base+" "+t).trim()};
+  const done=()=>{clearTimeout(silT);st(false);const r=endR;endR=null;r&&r();const ta=document.getElementById("msg");if(ta&&ta.value.trim()&&window.__micDone)window.__micDone()};
+  return {web:1,start:()=>new Promise((res,rej)=>{try{window.speechSynthesis&&speechSynthesis.cancel();
+      const ta=document.getElementById("msg");base=ta?ta.value.trim():"";fin="";
+      rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+      rec.onresult=e=>{let f="",it="";for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)f+=" "+r[0].transcript;else it+=" "+r[0].transcript}fin=f.trim();put((fin+" "+it).trim());
+        clearTimeout(silT);silT=setTimeout(()=>{try{rec.stop()}catch(x){}},1800)};
+      rec.onerror=e=>{const er=document.getElementById("err");if(er&&e.error!=="aborted")er.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"اجازهٔ میکروفون داده نشد. از تنظیمات مرورگر اجازه بده، یا با میکروفونِ کیبورد بگو.":e.error==="no-speech"?"صدایی شنیده نشد. نزدیک‌تر و بلندتر بگو و دوباره بزن.":"میکروفون قطع شد، دوباره بزن."};
+      rec.onend=done;
+      setTimeout(()=>{try{rec.start();st(true);silT=setTimeout(()=>{try{rec.stop()}catch(x){}},7000);res()}catch(e){st(false);rej(e)}},250)}catch(e){st(false);rej(e)}}),
+    stop:()=>new Promise(r=>{if(!live||!rec){st(false);return r()}endR=r;try{rec.stop()}catch(e){done()}setTimeout(()=>{if(endR)done()},1500)})}};
 dict=webDict();
 const bestVoice=()=>{const vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en[-_](US|GB)/i.test(v.lang));for(const re of [/natural/i,/Google US English/i,/Samantha/i,/Jenny|Aria|Ava|Allison/i,/Google UK English Female/i,/Daniel/i])for(const v of vs)if(re.test(v.name))return v;return vs[0]};
 const webSay=(text,rate)=>new Promise(r=>{try{const ss=window.speechSynthesis;if(!ss)return r();ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;const v=bestVoice();if(v)u.voice=v;u.onend=u.onerror=()=>r();ss.speak(u)}catch(e){r()}});
@@ -386,7 +392,7 @@ const IC={coach:"M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.4 0 8 2.2 8 5v3H4v-3c
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const TABS=[["home","خانه"],["today","امروز"],["coach","سارا"],["voc","واژگان"],["tal","مکالمه"]];
 const tabbar=()=>{const t=document.getElementById("tabbar");if(!t)return;const v=cur&&cur[0];const on=v==="scen"?"tal":cur&&cur[0]==="coach"?"coach":v;t.innerHTML=S.level==null?"":TABS.map(([k,n])=>`<button data-a="go" data-v="${k}" aria-current="${on===k}">${ico(k)}<span>${n}</span></button>`).join("");t.style.display=v==="quiz"?"none":""};
-const go=(v,a)=>{cur=[v,a];window.speechSynthesis&&speechSynthesis.cancel();(V[v]||V.home)(a);window.scrollTo(0,0);stats();tabbar()};
+const go=(v,a)=>{cur=[v,a];window.__micDone=null;window.speechSynthesis&&speechSynthesis.cancel();(V[v]||V.home)(a);window.scrollTo(0,0);stats();tabbar()};
 
 const gen=async p=>{if(typeof p==="string"&&p.startsWith(CTX)&&typeof kbCtx==="function")p+=kbCtx(p.slice(CTX.length,CTX.length+500));if(sample.json)return await sample.json(p,{modelTier:"quick",cache:false});const x=await sample(p,{cache:false});return JSON.parse(x.text.match(/\{[\s\S]*\}/)[0])};
 const genErr=e=>e&&e.code==="rate_limited"?"کمی صبر کن و دوباره امتحان کن.":e&&e.code==="not_granted"?"اجازهٔ استفاده از Claude داده نشد.":"ساختن تمرین تازه نشد؛ دوباره امتحان کن.";
@@ -454,10 +460,10 @@ function quiz(o){
       <div class="comp" style="position:static"><textarea id="msg" rows="2" placeholder="Say it, or type it…"></textarea>${dict?`<button class="btn alt mic" id="mic" aria-label="میکروفون">${MICB}</button>`:""}<button class="btn" id="chk">بررسی</button></div>
       <p class="mut" id="err">${dict?"میکروفون را بزن و بلند بگو، بعد «بررسی».":"اول بلند بگو، بعد همان را تایپ کن و «بررسی» را بزن."}</p>`;
       it.prep&&it.prep();micBind();
-      const chk=async()=>{const b=$("#chk");if(b.disabled)return;b.disabled=true;if(dict&&$("#mic")&&$("#mic").classList.contains("on")){try{await dict.stop()}catch(e){}}
+      const chk=async()=>{const b=$("#chk");if(b.disabled)return;b.disabled=true;window.__micDone=null;if(dict&&$("#mic")&&$("#mic").classList.contains("on")){try{await dict.stop()}catch(e){}for(let k=0;k<10&&!$("#msg").value.trim();k++)await new Promise(r=>setTimeout(r,150))}
         const u=$("#msg").value.trim();if(!u){b.disabled=false;$("#err").textContent="اول جمله را بگو یا بنویس.";return}
         $("#err").textContent="در حال بررسی…";const res=await it.judge(u,it);$("#err").textContent="";it.why=res.why;$("#msg").disabled=true;result(res.good,it)};
-      $("#chk").onclick=chk;$("#msg").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chk()}};
+      window.__micDone=()=>{if($("#chk")&&!$("#chk").disabled)chk()};$("#chk").onclick=chk;$("#msg").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chk()}};
     }
     if(it.auto)setTimeout(()=>say(it.say),250);
   };
