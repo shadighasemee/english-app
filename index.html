@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0b0b0e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="انگلیسی من"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>انگلیسی من</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and encouraging, clear working parts
+   IDEA a study binder with four coloured tab dividers; each section is its own colour from home to quiz
+   PICTURE four full-colour section tiles with a giant progress figure, then the quiz card itself
+   COLOUR white / night ground, vermilion vocab, cobalt grammar, saffron talk, jade listening
+   TYPE Vazirmatn for Persian, Figtree for English
+   LAYOUT header strip, today stats, 2x2 tiles on laptop, one column on phone; quiz centred card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#16171d,#f1f1f4);--mut:light-dark(#5d606c,#a5a8b4);--line:light-dark(#e4e4ea,#2b2d37);--card:light-dark(#f4f4f7,#1c1e26);--ok:light-dark(#0a8a55,#3fd49a);--bad:light-dark(#d23a2a,#ff7a6b);--voc:#e8401c;--gra:#2f5cff;--tal:#ffb400;--lis:#00875f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+.en{font-family:Figtree,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gra);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px}
+.brand b{display:inline-grid;grid-template-columns:1fr 1fr;width:26px;height:26px;border-radius:6px;overflow:hidden}
+.brand b i:nth-child(1){background:var(--voc)}.brand b i:nth-child(2){background:var(--gra)}.brand b i:nth-child(3){background:var(--tal)}.brand b i:nth-child(4){background:var(--lis)}
+.stats{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--card);font-size:14px;font-weight:600;white-space:nowrap}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;margin:0 0 8px;line-height:1.3}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.today{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:18px;padding:12px 18px}
+.today svg{width:64px;height:64px;transform:rotate(-90deg)}
+.today b{font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{position:relative;border-radius:22px;padding:22px;background:var(--c);color:var(--on,#fff);text-align:start;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;min-height:220px;overflow:hidden;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile h3{margin:0;font-size:30px;line-height:1.2}
+.tile .en{opacity:.85;font-weight:700}
+.tile .big{grid-row:1/3;grid-column:2;font:800 clamp(48px,7vw,84px)/1 Figtree,sans-serif;align-self:start}
+.tile .big small{font-size:.4em}
+.tile .meta{grid-column:1/-1;align-self:end}
+.track{height:10px;border-radius:9px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;margin:8px 0}
+.track i{display:block;height:100%;background:currentColor;border-radius:9px}
+.rec{position:absolute;top:14px;inset-inline-end:14px;font-size:13px;font-weight:800;background:var(--bg);color:var(--ink);padding:2px 10px;border-radius:99px}
+.tile .go{display:inline-block;margin-top:6px;font-weight:800;border-bottom:2px solid currentColor}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;background:var(--c,var(--ink));color:var(--on,var(--bg));font-weight:800}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.ghost{min-height:44px;padding:6px 12px;border-radius:12px;color:var(--mut);font-weight:600}
+.ghost:hover{background:var(--card)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;min-width:52px;padding:4px 14px;border-radius:12px;background:var(--card);font:700 15px Figtree,sans-serif}
+.chip[aria-pressed=true]{background:var(--c,var(--ink));color:var(--on,var(--bg))}
+.shead{background:var(--c);color:var(--on,#fff)}
+.shead .chip{background:color-mix(in srgb,currentColor 18%,transparent);color:inherit}
+.shead .chip[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.shead .ghost{color:inherit;opacity:.85}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.item{background:var(--card);border-radius:16px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:4px;min-height:100px}
+.item:hover{outline:2px solid var(--c)}
+.item .st{font-size:14px;color:var(--mut);margin-top:auto}
+.done{color:var(--ok)!important;font-weight:700}
+.words{width:100%;border-collapse:collapse}
+.words td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.words tr{cursor:pointer}
+.dots{white-space:nowrap;letter-spacing:2px;color:var(--c)}
+.qz{max-width:780px;margin:0 auto}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.bar{flex:1;height:12px;background:var(--card);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .3s}
+.cnt{font-weight:700;white-space:nowrap}
+.qlab{color:var(--mut);font-weight:600;margin-bottom:8px}
+.qq{font-size:clamp(24px,4.2vw,36px);font-weight:800;line-height:1.3;margin-bottom:14px}
+.qq u{text-decoration:none;border-bottom:3px solid var(--c);padding:0 1.5em}
+.spk{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.spk button{min-height:56px;padding:8px 20px;border-radius:16px;background:var(--c);color:var(--on,#fff);font-weight:800;display:flex;align-items:center;gap:8px}
+.spk button.s2{background:var(--card);color:var(--ink)}
+.spk svg{width:22px;height:22px;fill:currentColor}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:60px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);text-align:start;font-size:18px;font-weight:600}
+.opt.en{text-align:left}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.n{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{margin-top:16px;border-radius:18px;padding:16px 18px;border:2px solid}
+.fb.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}
+.fb.n{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg))}
+.fb h4{margin:0 0 4px;font-size:19px}
+.fb.y h4{color:var(--ok)}.fb.n h4{color:var(--bad)}
+.fb .btn{margin-top:10px}
+.pool,.built{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;min-height:58px;padding:8px;border-radius:14px}
+.built{border:2px dashed var(--line);margin-bottom:10px}
+.w{min-height:44px;padding:6px 14px;border-radius:12px;background:var(--card);font:700 18px Figtree,sans-serif;border:2px solid var(--line)}
+input.tx,textarea{width:100%;font:500 18px Figtree,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);direction:ltr}
+.diff span{padding:0 2px;border-radius:4px}
+.diff .m{background:color-mix(in srgb,var(--bad) 22%,transparent);text-decoration:underline}
+.sum{text-align:center;padding:30px 0}
+.sum .big{font:800 clamp(64px,12vw,110px)/1 Figtree,sans-serif;color:var(--c)}
+.adapt{margin:18px auto;max-width:560px;background:var(--card);border-radius:16px;padding:14px 16px}
+.lesson{max-width:780px}
+.ex{background:var(--card);border-radius:14px;padding:4px 14px;margin:12px 0}
+.ex p{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0;font-size:18px}
+.mini{min-width:44px;min-height:44px;border-radius:12px;display:inline-grid;place-items:center;color:var(--c)}
+.mini svg{width:20px;height:20px;fill:currentColor}
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:17px}
+.msg.them{background:var(--card);align-self:flex-end}
+.msg.me{background:var(--c);color:var(--on,#fff);align-self:flex-start}
+.note{font-size:15px;align-self:flex-start;max-width:86%;border-inline-start:3px solid var(--c);padding:4px 12px;color:var(--ink)}
+.note .en{display:block;color:var(--ok);font-weight:700}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.mic.on{background:var(--bad);color:#fff}
+.hist{display:grid;gap:6px}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.passage{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.gt td{vertical-align:top}
+.gl{margin:0;padding-inline-start:20px;font-size:17px}
+.gl li{margin:4px 0}
+.gm{display:grid;gap:10px}
+.mk{background:var(--card);border-radius:14px;padding:10px 14px}
+.mk p{margin:4px 0}
+.todayc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;margin-top:18px;border-radius:22px;padding:20px 22px;background:var(--ink);color:var(--bg)}
+.todayc .mut{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.todayc h2{font-size:28px}
+.tcr{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:220px}
+.todayc .btn{--c:var(--tal);--on:#16171d}
+.todayc .btn.alt{background:color-mix(in srgb,var(--bg) 15%,transparent);color:var(--bg)}
+.big1{min-height:58px;font-size:19px}
+.ph{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.ph .pill{background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg);min-height:36px;cursor:pointer}
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.dot{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 13px Figtree,sans-serif;border:2px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+.dot.dn{background:var(--lis);border-color:var(--lis);color:#fff}
+.dot.nw{background:var(--tal);border-color:var(--tal);color:#16171d}
+.dot.ms{border-color:var(--voc)}
+.msg .trl{display:block;margin-top:6px;font-size:15px;direction:rtl;text-align:right}
+.rep{border:2px dashed var(--tal);border-radius:14px;padding:8px 12px;align-self:flex-start;max-width:86%}
+@media(max-width:700px){.todayc{grid-template-columns:minmax(0,1fr)}.tcr{min-width:0}}
+.trl{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:16px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:8px;color:#fff}
+.tag.n{background:var(--bad)}.tag.y{background:var(--ok)}
+s.en{color:var(--bad)}
+footer{padding:20px max(4vw,16px);color:var(--mut);font-size:14px}
+@media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:170px}.top{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== 2026-12-30 redesign: soft app look ===== */
+:root{--bg:light-dark(#f5f4fa,#0d0e13);--card:light-dark(#ffffff,#181a22);--card2:light-dark(#efeef6,#20232d);--line:light-dark(#e6e4ef,#2a2d38);--ink:light-dark(#191a23,#f2f2f6);--mut:light-dark(#6b6d7c,#a3a6b5);
+  --voc:#ff6a4d;--gra:#5b6cff;--tal:#f5a524;--lis:#14b8a6;--pri:#6d5dfc;--sh:0 1px 2px rgb(20 20 40/.05),0 8px 24px -12px rgb(20 20 40/.18);--r:22px}
+body{background:var(--bg);font-size:16px;-webkit-tap-highlight-color:transparent;padding-bottom:84px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:0;padding:10px max(4vw,16px)}
+.brand{font-size:18px}.brand b{border-radius:9px;width:28px;height:28px}
+.pill{background:var(--card);box-shadow:var(--sh);font-size:13px;padding:5px 12px}
+h1{font-size:clamp(26px,3.4vw,38px)}
+.btn{border-radius:16px;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--c,var(--ink)) 70%,transparent);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.05)}.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--card);box-shadow:var(--sh)}
+.chip{background:var(--card);box-shadow:var(--sh)}
+.item{background:var(--card);box-shadow:var(--sh);border-radius:20px;transition:transform .12s}
+.item:hover{outline:0;transform:translateY(-2px)}
+.shead{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#2a1f6b));border-radius:0 0 28px 28px;padding-bottom:28px}
+.shead .chip{box-shadow:none}
+.qz,.passage,.ex,.mk,.adapt,.today{background:var(--card);box-shadow:var(--sh);border-radius:var(--r)}
+.opt{background:var(--card);box-shadow:var(--sh);border-color:transparent}
+.msg.them{background:var(--card);box-shadow:var(--sh)}
+.comp{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);bottom:72px}
+input.tx,textarea{background:var(--card);border-color:var(--line)}
+footer{display:none}
+/* home */
+.hi{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.hi h1{margin:0}.hi p{margin:2px 0 0}
+.ring{position:relative;width:74px;height:74px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 15px Figtree,sans-serif;text-align:center;line-height:1.1}.ring b small{display:block;font:600 10px Vazirmatn,sans-serif;color:var(--mut)}
+.todayc{background:linear-gradient(135deg,#6d5dfc 0%,#8b5cf6 55%,#c026d3 100%);color:#fff;box-shadow:0 18px 40px -18px #6d5dfc;border-radius:26px;margin-top:0}
+.todayc .mut{color:rgb(255 255 255/.78)}
+.todayc .btn{--c:#fff;--on:#4c3fd1;box-shadow:0 8px 20px -8px rgb(0 0 0/.35)}
+.ph .pill{background:rgb(255 255 255/.16);color:#fff;box-shadow:none}
+.dot{border-color:rgb(255 255 255/.4)}.dot.nw{background:#fff;border-color:#fff;color:#4c3fd1}.dot.dn{background:#34d399;border-color:#34d399}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.sec{position:relative;display:flex;flex-direction:column;gap:10px;text-align:start;background:var(--card);box-shadow:var(--sh);border-radius:var(--r);padding:16px;transition:transform .12s}
+.sec:hover{transform:translateY(-2px)}.sec:active{transform:scale(.98)}
+.sec .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.sec .ic svg{width:24px;height:24px;fill:currentColor}
+.sec h3{margin:0;font-size:19px;line-height:1.2}.sec .en{font-size:13px;color:var(--mut);font-weight:600}
+.sec .bar{height:7px;border-radius:9px;background:var(--card2);overflow:hidden}.sec .bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.sec .ft{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.sec .rec{top:12px;inset-inline-end:12px;background:var(--c);color:#fff;font-size:11px;padding:2px 9px}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.qa button{display:flex;align-items:center;gap:10px;text-align:start;background:var(--card);box-shadow:var(--sh);border-radius:18px;padding:12px 14px;font-weight:700;font-size:15px;min-height:62px}
+.qa .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}.qa .ic svg{width:19px;height:19px;fill:currentColor}
+.qa small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.card{background:var(--card);box-shadow:var(--sh);border-radius:var(--r);padding:16px 18px}
+.hist div{border-color:var(--line)}
+/* bottom nav */
+.tabbar{position:fixed;bottom:0;inset-inline:0;z-index:30;display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:700;color:var(--mut);border-radius:14px;max-width:110px}
+.tabbar svg{width:23px;height:23px;fill:currentColor}
+.tabbar button[aria-current=true]{color:var(--pri)}
+@media(max-width:700px){header{flex-wrap:nowrap}.stats .pill:first-child{display:none}.pill{padding:4px 9px}.secs{gap:10px}.sec{padding:14px}.qa{grid-template-columns:minmax(0,1fr)}.qa button{min-height:56px}.hi h1{font-size:24px}.band{padding:16px}}
+/* ===== dark glass + orange accent look ===== */
+:root,:root[data-theme=light]{color-scheme:dark;--bg:#0b0b0e;--card:rgb(255 255 255/.045);--card2:rgb(255 255 255/.08);--line:rgb(255 255 255/.10);--ink:#f4f4f6;--mut:#9a9ba6;
+  --pri:#f97316;--ok:#34d399;--bad:#fb7185;--voc:#fb923c;--gra:#818cf8;--tal:#fbbf24;--lis:#2dd4bf;--sh:none;--r:20px}
+body{background:radial-gradient(900px 500px at 85% -5%,rgb(249 115 22/.18),transparent 60%),radial-gradient(700px 400px at -10% 30%,rgb(234 88 12/.08),transparent 60%),
+  linear-gradient(rgb(255 255 255/.025) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgb(255 255 255/.025) 1px,transparent 1px) 0 0/44px 44px,#0b0b0e;background-attachment:fixed;color:var(--ink)}
+header{background:rgb(11 11 14/.72);border-bottom:1px solid var(--line)}
+.brand b{background:linear-gradient(135deg,#fb923c,#ea580c);display:block}.brand b i{display:none}
+.pill,.chip,.btn.alt,.item,.sec,.qa button,.card,.qz,.passage,.ex,.mk,.adapt,.today,.opt,.msg.them{background:var(--card);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sec:hover,.item:hover,.qa button:hover,.opt:hover{border-color:rgb(249 115 22/.5);background:rgb(249 115 22/.06)}
+.btn{background:var(--c,linear-gradient(135deg,#fb923c,#ea580c));color:var(--on,#fff);box-shadow:0 8px 24px -10px rgb(249 115 22/.7)}
+.btn:not([style*="--c"]):not(.alt){background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff}
+.btn.alt{color:var(--ink)}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;border-color:transparent}
+h1 em,.acc{font-style:normal;background:linear-gradient(135deg,#fdba74,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.todayc{background:linear-gradient(160deg,rgb(249 115 22/.22),rgb(255 255 255/.03) 60%);border:1px solid rgb(249 115 22/.35);box-shadow:0 20px 60px -30px rgb(249 115 22/.8);color:var(--ink)}
+.todayc .mut{color:var(--mut)}
+.todayc .btn{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff}
+.ph .pill{background:rgb(255 255 255/.06);color:var(--ink);border:1px solid var(--line)}
+.dot{border-color:var(--line);color:var(--mut)}.dot.nw{background:#f97316;border-color:#f97316;color:#fff}.dot.dn{background:#34d399;border-color:#34d399;color:#0b0b0e}
+.ring circle:last-child{stroke:#f97316}
+.sec .ic,.qa .ic{background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.sec .rec{background:#f97316}
+.shead{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#0b0b0e),#0b0b0e);color:var(--ink);border-bottom:1px solid var(--line)}
+.shead .chip{background:rgb(255 255 255/.06);color:var(--ink)}
+.shead .chip[aria-pressed=true]{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff}
+.msg.me{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff}
+input.tx,textarea,#kq,#kt{background:rgb(255 255 255/.04)!important;border:1px solid var(--line)!important;color:var(--ink)}
+.tabbar{background:rgb(14 14 18/.85);border-top:1px solid var(--line)}
+.tabbar button[aria-current=true]{color:#fb923c}
+.comp{background:rgb(11 11 14/.85)}
+.fb.y{background:rgb(52 211 153/.08)}.fb.n{background:rgb(251 113 133/.08)}
+.opt.y{background:rgb(52 211 153/.12)}.opt.n{background:rgb(251 113 133/.12)}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.stat3 div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat3 b{display:block;font:800 22px Figtree,sans-serif;color:#fb923c}.stat3 span{font-size:12px;color:var(--mut)}
+.coachc{display:flex;align-items:center;gap:14px;width:100%;text-align:start;margin:4px 0 4px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgb(249 115 22/.18),rgb(255 255 255/.03));border:1px solid rgb(249 115 22/.4)}
+.coachc .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 22px Figtree,sans-serif;color:#fff;background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 0 0 4px rgb(249 115 22/.18);flex:none}
+.coachc b{display:block;font-size:17px}.coachc small{color:var(--mut);font-size:13px}.coachc .go2{margin-inline-start:auto;padding:8px 14px;border-radius:12px;background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;font-weight:800;font-size:14px;flex:none}
+.note .fix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;margin-top:6px;padding:6px 10px;border-radius:12px;background:rgb(255 255 255/.04);border:1px solid var(--line)}
+.note .fix b{grid-row:1/4;font-size:11px;color:#fb923c;align-self:start;padding-top:2px}.note .fix s{color:var(--bad)}.note .fix .ok2{color:var(--ok);font-weight:700}.note .fix small{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <button class="brand" data-a="go" data-v="home"><b><i></i><i></i><i></i><i></i></b>انگلیسی من</button>
+  <div class="stats" id="stats"></div>
+</header>
+<main id="app"><section class="band"><p>در حال آماده‌سازی…</p></section></main>
+<nav class="tabbar" id="tabbar" aria-label="منو"></nav>
+<footer><span id="sync">پیشرفتت روی همین مرورگر ذخیره می‌شود.</span></footer>
+<script>
+{
+const LV=["A1","A2","B1","B2","C1"];
+const LVFA=["مبتدی","پایه","متوسط","بالاتر از متوسط","پیشرفته"];
+const GOALS=[["daily","مکالمهٔ روزمره"],["travel","سفر"],["work","کار و مصاحبه"],["exam","آزمون (مثل آیلتس)"]];
+const SEC={voc:{n:"واژگان",en:"Vocabulary",c:"var(--voc)",on:"#fff"},gra:{n:"گرامر",en:"Grammar",c:"var(--gra)",on:"#fff"},tal:{n:"مکالمه",en:"Conversation",c:"var(--tal)",on:"#fff"},lis:{n:"لیسنینگ",en:"Listening",c:"var(--lis)",on:"#fff"}};
+
+/* ---------- content ---------- */
+const CTX="The learner is a QA engineer at a wedding-booking website (clients book packages from vendors; there are admin/CRM pages, booking numbers, contracts, Stripe payments, emails, Jira tickets, a staging2 test server, manual test cases and Cypress automation). Everything you write must be about this QA work.";
+const W=[
+[["find bugs","باگ پیدا کردن","My job is to find bugs."],["fix it","درستش کردن","Can you fix it today?"],["check email","ایمیل را چک کردن","I check email every morning."],["log in","وارد حساب شدن","I can't log in on staging."],["log out","از حساب خارج شدن","Log out and try again."],["try again","دوباره امتحان کردن","Please try again later."],["good morning","صبح بخیر","Good morning, team!"],["thank you","ممنونم","Thank you for the quick fix."],["no problem","مشکلی نیست","No problem, I can test it now."],["one moment","یک لحظه","One moment, I'm checking the page."],["go back","برگشتن","Go back to the first step."],["sign up","ثبت‌نام کردن","The client can't sign up."],["wrong price","قیمت اشتباه","I see a wrong price on the package."],["new bug","باگ جدید","I found a new bug today."],["load slowly","آهسته بارگذاری شدن","The images load slowly."],["work fine","درست کار کردن","It should work fine now."]],
+[["booking number","شمارهٔ رزرو","What is the booking number?"],["test account","حساب تستی","I need a test account."],["test card","کارت تستی","Pay with the test card."],["error message","پیغام خطا","I see an error message after I click Pay."],["send over","فرستادن (برای کسی)","Can you send over the screenshot?"],["look into","بررسی کردن","I will look into this bug."],["find out","فهمیدن، کشف کردن","I need to find out why it fails."],["set up","راه‌اندازی کردن","Can you set up a vendor account for me?"],["fill in","پر کردن فرم","Fill in the form and click Save."],["check out","نگاه کردن، بررسی کردن (غیررسمی)","Can you check out my test cases?"],["next step","مرحلهٔ بعد","What is the next step?"],["quick question","یک سؤال کوتاه","Quick question, is the fix on staging?"],["go live","روی سایت اصلی رفتن","When does this go live?"],["turn off","خاموش کردن","Turn off the cache and test again."],["wait for","منتظر ماندن برای","I need to wait for the deploy."],["sounds good","خوبه، قبول","Sounds good, I'll test it after lunch."]],
+[["follow up","پیگیری کردن","I'll follow up with the developer."],["run tests","تست اجرا کردن","I'll run tests on staging2 this afternoon."],["test cases","موردهای تست","I wrote ten test cases."],["test data","دادهٔ تستی","We need more test data for vendors."],["point out","اشاره کردن","I want to point out one problem."],["bring up","مطرح کردن موضوع","I'd like to bring up one issue."],["go through","مرور کردن","Let's go through the test results."],["figure out","فهمیدن، راهش را پیدا کردن","I can't figure out the root cause."],["make sure","مطمئن شدن","I need to make sure both sides work."],["high priority","اولویت بالا","This is a high priority bug."],["release date","تاریخ انتشار","Is the release date still Friday?"],["same issue","همان مشکل","I see the same issue on Firefox."],["hold on","صبر کن","Hold on, I'm checking the logs."],["catch up","هماهنگ شدن، به‌روز شدن","Can we catch up after the stand-up?"],["on staging","روی سرور تست","It works on staging, but not in production."],["by EOD","تا آخر روز کاری","I'll send the report by EOD."]],
+[["edge case","حالت مرزی و غیرمعمول","Did you test the edge case with an empty name?"],["root cause","علت اصلی","The developer found the root cause."],["side effect","اثر جانبی","This change has a side effect on the admin page."],["roll out","منتشر کردن (کم‌کم)","They will roll out the feature next week."],["push back","عقب انداختن، مخالفت کردن","We may need to push back the release."],["sign off","تأیید نهایی دادن","I can't sign off yet."],["flag up","گزارش دادن مشکل","I'll flag up anything that blocks the release."],["rule out","کنار گذاشتن یک احتمال","We can rule out a cache problem."],["narrow down","دقیق‌تر کردن، محدود کردن","Let's narrow down when the bug started."],["break down","تفکیک کردن","Can you break down the results by browser?"],["double check","دوباره چک کردن","Let me double check the totals."],["known issue","مشکل شناخته‌شده","This is a known issue on staging2."],["blocking issue","مشکلی که جلوی انتشار را می‌گیرد","Is this a blocking issue?"],["heads up","خبر دادن از قبل","Just a heads up, staging2 is down."],["loop in","در جریان گذاشتن","Can you loop in the product owner?"],["fair point","حرف درستی است","Fair point, I'll add that case."]],
+[["align on","به توافق رسیدن روی","Let's align on the scope first."],["walk through","قدم‌به‌قدم توضیح دادن","Can you walk through the steps?"],["drill down","عمیق‌تر بررسی کردن","Let's drill down into the failed cases."],["follow-up ticket","تیکت پیگیری بعدی","I'll log a follow-up ticket for the minor issues."],["weigh up","سنجیدن","We need to weigh up the risks."],["fall back","برگشتن به راه جایگزین","If Stripe fails, we fall back to a manual invoice."],["iron out","رفع کردن مشکلات ریز","We still need to iron out a few bugs."],["flesh out","جزئیات را کامل کردن","Could you flesh out the acceptance criteria?"],["touch base","کوتاه هماهنگ شدن","Let's touch base tomorrow morning."],["circle back","بعداً به موضوع برگشتن","Can we circle back to this after the release?"],["pin down","دقیقاً مشخص کردن","We couldn't pin down the exact cause."],["scale back","کم کردن دامنه","Let's scale back the scope for this release."],["hand over","تحویل دادن کار","I'll hand over the test report tomorrow."],["rollback plan","برنامهٔ برگرداندن نسخه","Do we have a rollback plan?"],["risk assessment","ارزیابی ریسک","I added a short risk assessment to the ticket."],["sanity check","بررسی سریع","Can you do a quick sanity check on production?"]]
+];
+const G=[
+{id:"g1",lv:0,t:"فعل to be: am / is / are",x:"برای «بودن» از am (فقط با I)، is (با he/she/it و اسم مفرد) و are (با you/we/they و اسم جمع) استفاده می‌کنیم. منفی: am not / isn't / aren't.",eg:["I am a QA engineer.","The page is slow.","The tests aren't ready."],q:[["The booking ___ confirmed.",["is","are","am"],"booking مفرد است، پس is."],["The buttons ___ blue.",["are","is","am"],"buttons جمع است، پس are."],["I ___ on the QA team.",["am","is","are"],"با I فقط am."]],o:"The tests are not ready"},
+{id:"g2",lv:0,t:"حال ساده (Present Simple)",x:"برای کارهای همیشگی و قانون‌های سایت. با he/she/it به فعل s اضافه می‌شود. منفی و سؤالی با do/does: The vendor doesn't see it. Does the client get an email?",eg:["I test the booking flow every day.","The vendor chooses a contract.","Does the client get an email?"],q:[["The vendor ___ the contract first.",["chooses","choose","choosing"],"vendor سوم‌شخص مفرد است، پس s می‌گیرد."],["I ___ the booking flow every day.",["test","tests","testing"],"با I فعل بدون s می‌آید."],["___ the client get an email?",["Does","Do","Is"],"سؤال با سوم‌شخص مفرد با Does."],["The developers ___ write tests for this page.",["don't","doesn't","aren't"],"منفی با جمع: don't."]]},
+{id:"g3",lv:0,t:"a / an / the",x:"a قبل از صدای بی‌صدا (a bug)، an قبل از صدای صدادار (an error, an hour). the برای چیزی که مشخص است یا قبلاً درباره‌اش حرف زده‌ایم (the ticket I sent).",eg:["I found a bug.","There is an error on the page.","Please open the ticket I sent you."],q:[["I found ___ error on the page.",["an","a","the"],"error با صدای صدادار شروع می‌شود."],["Please open ___ ticket I sent you.",["the","a","an"],"تیکت مشخصی است که هر دو می‌دانیم."],["She is ___ developer.",["a","an","the"],"developer با صدای بی‌صدا شروع می‌شود."],["It takes ___ hour to run all the tests.",["an","a","the"],"h در hour تلفظ نمی‌شود."]]},
+{id:"g4",lv:1,t:"گذشتهٔ ساده (Past Simple)",x:"برای کاری که تمام شده، مثل گزارش دیروز در standup. باقاعده‌ها ed می‌گیرند (tested)، بی‌قاعده‌ها شکل خاص دارند (find → found). منفی و سؤال با did + شکل سادهٔ فعل.",eg:["I tested the payment flow yesterday.","I found two bugs.","Did you deploy the fix?"],q:[["Yesterday I ___ the payment flow.",["tested","test","tests"],"گذشته: tested."],["The test didn't ___.",["pass","passed","passes"],"بعد از didn't فعل ساده می‌آید."],["___ you deploy the fix?",["Did","Do","Were"],"سؤال گذشته با Did."]],o:"I found two bugs yesterday"},
+{id:"g5",lv:1,t:"مقایسه (Comparatives)",x:"صفت کوتاه: er + than (faster than). صفت بلند: more + صفت + than (more serious than). بی‌قاعده: good → better و bad → worse.",eg:["The new page is faster than the old one.","This bug is more serious.","Chrome is better than Safari here."],q:[["The new page is ___ than the old one.",["faster","more fast","fastest"],"fast کوتاه است، پس faster."],["This bug is ___ than the other one.",["more serious","seriouser","most serious"],"serious بلند است، پس more serious."],["The Chrome results are ___ than the Safari results.",["better","gooder","more good"],"good بی‌قاعده است: better."],["Staging is slower ___ production.",["than","that","then"],"در مقایسه از than استفاده می‌کنیم."]]},
+{id:"g6",lv:1,t:"حال استمراری یا حال ساده؟",x:"حال استمراری (am/is/are + ing) برای کاری که همین الان در جریان است: The tests are running. حال ساده برای عادت و قانون: We test on staging2.",eg:["The tests are running now.","We usually test on staging2.","What are you working on?"],q:[["Wait, the tests ___ now.",["are running","run","runs"],"now یعنی همین الان، پس استمراری."],["We usually ___ on staging2.",["test","are testing","tests"],"usually نشانهٔ عادت است."],["What ___ you working on now?",["are","do","is"],"now و working، پس are."],["The page ___ in two seconds normally.",["loads","is loading","load"],"normally یعنی همیشه، پس حال ساده."]]},
+{id:"g7",lv:2,t:"حال کامل یا گذشتهٔ ساده؟",x:"حال کامل (have/has + p.p.) وقتی زمان دقیق مهم نیست یا نتیجه‌اش الان مهم است: I have retested it. گذشتهٔ ساده با زمان مشخص: I retested it yesterday.",eg:["I have retested the ticket.","The fix has been deployed.","I reported it on Monday."],q:[["I ___ this bug three times.",["have seen","saw","see"],"تجربه بدون زمان مشخص: حال کامل."],["The dev ___ the fix yesterday.",["deployed","has deployed","have deployed"],"yesterday زمان مشخص است: گذشتهٔ ساده."],["We have tested this page ___ Monday.",["since","for","from"],"since + نقطهٔ شروع."],["Has the fix been deployed ___?",["yet","already","since"],"yet در سؤال، آخر جمله می‌آید."]]},
+{id:"g8",lv:2,t:"جمله‌های شرطی نوع ۱ و ۲",x:"نوع ۱ (احتمال واقعی): If + حال ساده، will + فعل. نوع ۲ (فرضی): If + گذشته، would + فعل. نوع صفر برای رفتار ثابت سایت: If you click Save, the page reloads.",eg:["If the test fails, I'll write a bug report.","If I had more time, I would automate it.","If you click Save, the page reloads."],q:[["If the test fails, I ___ a bug report.",["will write","would write","wrote"],"شرطی نوع ۱."],["If I ___ more time, I would automate this case.",["had","have","will have"],"شرطی نوع ۲: گذشته در بخش if."],["If you click Save, the page ___.",["reloads","would reload","reloaded"],"رفتار ثابت (شرطی صفر): حال ساده."]],o:"If the client pays the booking is confirmed"},
+{id:"g9",lv:2,t:"should / must / have to",x:"should برای توصیه. must برای قانون. have to برای الزام بیرونی. دقت کن: don't have to یعنی «لازم نیست»، ولی mustn't یعنی «ممنوع است».",eg:["You must test both sides.","The client mustn't sign first.","You don't have to run everything."],q:[["The client ___ sign before the vendor chooses a contract.",["mustn't","doesn't have to","should"],"ممنوع است: mustn't."],["For booking changes, we ___ test both client and vendor sides.",["must","mustn't","don't have to"],"قانون تیم: must."],["It's a small text change. You ___ run the full regression.",["don't have to","mustn't","have to"],"لازم نیست: don't have to."],["You look tired. You ___ take a break.",["should","mustn't","don't have to"],"توصیه: should."]]},
+{id:"g10",lv:3,t:"مجهول (Passive Voice)",x:"در گزارش باگ خیلی پرکاربرد است، چون کننده مهم نیست: to be + p.p. مثل Two bookings were created. برای ذکر کننده از by استفاده می‌کنیم.",eg:["Two bookings were created.","An email is sent to the vendor.","The fix will be deployed tomorrow."],q:[["The booking ___ yesterday.",["was cancelled","cancelled","has cancel"],"مجهول گذشته: was + p.p."],["Emails ___ after every booking step.",["are sent","send","are sending"],"مجهول حال: are + p.p."],["The fix ___ tomorrow.",["will be deployed","will deploy","is deployed"],"مجهول آینده: will be + p.p."],["The report is being ___ now.",["written","wrote","write"],"مجهول استمراری: is being + p.p."]]},
+{id:"g11",lv:3,t:"شرطی نوع ۳",x:"برای حرف زدن دربارهٔ گذشته‌ای که اتفاق نیفتاد، مثلاً در جلسهٔ بررسی باگ: If + had + p.p.، would have + p.p.",eg:["If we had tested Safari, we would have found it.","The bug wouldn't have reached users if we had run the regression."],q:[["If we had tested Safari, we ___ the bug.",["would have found","would find","will find"],"نوع ۳: would have + p.p."],["If the dev ___ the diff, I would have tested faster.",["had shared","shared","has shared"],"بخش if در نوع ۳: had + p.p."],["The client ___ twice if we hadn't fixed the button.",["would have paid","would pay","paid"],"نتیجه در گذشته."]],o:"If I had known I would have retested"},
+{id:"g12",lv:3,t:"نقل قول غیرمستقیم (Reported Speech)",x:"برای گزارش حرف دیگران در جلسه: زمان یک قدم عقب می‌رود. «It is on staging» می‌شود He said it was on staging. will به would تبدیل می‌شود. say بدون مفعول، tell با مفعول.",eg:["The dev said the fix was on staging.","She told me the ticket was ready.","He asked which browser I used."],q:[["The dev said the fix ___ on staging.",["was","is","has"],"is یک قدم عقب می‌رود و was می‌شود."],["She ___ me that the ticket was ready.",["told","said","say"],"tell با مفعول (me) می‌آید."],["The manager said she ___ check it later.",["would","will","can"],"will در نقل غیرمستقیم would می‌شود."],["He asked me which browser I ___.",["used","did use","do use"],"در سؤال غیرمستقیم ترتیب جمله خبری است."]]},
+{id:"g13",lv:4,t:"وارونگی برای تأکید (Inversion)",x:"در انگلیسی رسمی، بعد از Never، Rarely، Not only و Hardly جای فاعل و فعل کمکی عوض می‌شود: Never have I seen such a bug.",eg:["Never have I seen such a strange bug.","Rarely do we release without bugs."],q:[["Never ___ such a strange bug.",["have I seen","I have seen","I saw"],"بعد از Never: فعل کمکی + فاعل."],["Not only ___ slow, but it also crashed.",["was the page","the page was","the page is"],"Not only + وارونگی."],["Hardly ___ deployed when the errors started.",["had they","they had","did they"],"الگوی Hardly had … when."],["Rarely ___ a release without any bugs.",["do we see","we see","we do see"],"Rarely + do + فاعل + فعل."]]},
+{id:"g14",lv:4,t:"شرطی ترکیبی (Mixed Conditionals)",x:"شرط در گذشته و نتیجه در حال: If we had automated it, we wouldn't be so busy now. یا ویژگی همیشگی و نتیجه در گذشته: If he weren't careful, he would have missed it.",eg:["If we had automated it, we wouldn't be so busy now.","If he weren't so careful, he would have missed it."],q:[["If we had automated this test, we ___ so busy now.",["wouldn't be","wouldn't have been","won't be"],"now یعنی نتیجه در حال."],["If he weren't so careful, he ___ that bug last week.",["would have missed","would miss","missed"],"ویژگی همیشگی، نتیجه در گذشته."],["If they hadn't skipped QA, the site ___ broken right now.",["wouldn't be","wouldn't have been","isn't"],"right now یعنی نتیجهٔ حال."]],o:"If I had read the diff I would know the scope"},
+{id:"g15",lv:4,t:"wish و if only",x:"آرزو دربارهٔ حال: wish + گذشته (I wish we had more tests). پشیمانی دربارهٔ گذشته: wish + had + p.p. گله از رفتار دیگران: wish + would.",eg:["I wish we had more automated tests.","I wish I had checked the cache.","I wish the devs would share the diff."],q:[["I wish we ___ more automated tests.",["had","have","will have"],"آرزو برای حال: گذشتهٔ ساده."],["I wish I ___ the release before testing it.",["hadn't approved","didn't approve","don't approve"],"پشیمانی از گذشته: had + p.p."],["I wish the devs ___ the diff earlier!",["would send","sent","send"],"گله از رفتار دیگران: would."],["If only we ___ about the bug yesterday.",["had known","knew","know"],"گذشته: had + p.p."]]}
+];
+const GX={
+g1:{f:[["مثبت","I am / he, she, it is / you, we, they are","The page is slow."],["منفی","am not / isn't / aren't","The tests aren't ready."],["سؤالی","Am I / Is it / Are they …?","Is the fix on staging?"],["کوتاه","I'm / it's / they're","It's a new bug."]],u:["معرفی و شغل: I'm a QA engineer.","حالت و وضعیت چیزی: The booking is confirmed.","جا و مکان: The fix is on staging2.","با there برای «وجود داشتن»: There is a bug. / There are two bugs."],m:[["I QA engineer.","I am a QA engineer.","در فارسی گاهی «هستم» حذف می‌شود، ولی در انگلیسی فعل to be هرگز حذف نمی‌شود."],["The tests is ready.","The tests are ready.","فاعل جمع همیشه are می‌گیرد."],["Is ready the fix?","Is the fix ready?","در سؤال فقط is/are به اول جمله می‌آید، بقیهٔ ترتیب عوض نمی‌شود."]],k:"now، today، ready، on staging، there is / there are",q:[["There ___ two bugs on the vendor page.",["are","is","am"],"two bugs جمع است: there are."],["___ the fix on staging2?",["Is","Are","Am"],"fix مفرد است: Is … ?"],["The vendor ___ happy with the new page.",["isn't","aren't","not"],"منفی مفرد: isn't. «not» تنها فعل ندارد."]]},
+g2:{f:[["مثبت","I/you/we/they + فعل | he/she/it + فعل+s","The vendor chooses a contract."],["منفی","don't / doesn't + فعل ساده","The client doesn't see it."],["سؤالی","Do / Does + فاعل + فعل ساده …?","Does the client get an email?"]],u:["کار تکراری و عادت: I test the booking flow every day.","قانون‌ها و رفتار ثابت سایت: The client pays after the vendor signs.","حقیقت‌ها: Staging2 uses Basic Auth.","در Steps و Expected Result تست‌کیس: The system sends an email."],m:[["The vendor choose a contract.","The vendor chooses a contract.","با he/she/it و اسم مفرد، s را فراموش نکن."],["The client doesn't gets an email.","The client doesn't get an email.","بعد از doesn't فعل ساده می‌آید، s فقط یک بار (روی does) است."],["Does the client gets…?","Does the client get…?","همین قاعده برای سؤال."]],k:"always، usually، every day، often، never، on Mondays",q:[["The admin ___ the booking status.",["changes","change","changing"],"admin سوم‌شخص مفرد: changes."],["The vendor ___ see the client's phone number.",["doesn't","don't","isn't"],"منفی سوم‌شخص مفرد: doesn't."],["We ___ test on production.",["never","doesn't never","not"],"never مستقیم قبل از فعل اصلی می‌آید."]]},
+g3:{f:[["a","قبل از صدای بی‌صدا","a bug, a vendor, a user"],["an","قبل از صدای صدادار","an error, an hour, an email"],["the","چیز مشخص یا گفته‌شده","the ticket I sent you"],["بدون حرف تعریف","جمع یا غیرقابل‌شمارش، به‌طور کلی","Bugs are normal. Testing takes time."]],u:["اولین بار که چیزی را می‌گویی: I found a bug.","بار دوم، چون حالا مشخص است: The bug is on the login page.","چیزهای یکتا در سیستم: the admin panel، the homepage، the release.","صدا مهم است نه حرف: a user (یو)، an hour (h بی‌صدا)."],m:[["I found bug.","I found a bug.","اسم مفرد قابل‌شمارش تنها نمی‌آید؛ a یا the لازم دارد."],["an user","a user","user با صدای «یو» شروع می‌شود."],["The testing is important.","Testing is important.","برای حرف کلی دربارهٔ چیزی، the نمی‌گذاریم."]],k:"اولین بار: a/an | بار دوم یا مشخص: the",q:[["I sent you ___ email this morning.",["an","a","the"],"email با صدای صدادار شروع می‌شود."],["I found a bug. ___ bug is on the payment page.",["The","A","An"],"بار دوم و مشخص: The."],["Can you open ___ admin panel?",["the","a","an"],"admin panel در سیستم یکتاست: the."]]},
+g4:{f:[["مثبت (باقاعده)","فعل + ed","I tested the flow."],["مثبت (بی‌قاعده)","شکل خاص","find → found، send → sent، run → ran، write → wrote"],["منفی","didn't + فعل ساده","The test didn't pass."],["سؤالی","Did + فاعل + فعل ساده …?","Did you deploy the fix?"],["to be","was / were","The page was slow. The tests were green."]],u:["کار تمام‌شده با زمان مشخص: Yesterday I tested the payment flow.","گزارش standup دربارهٔ دیروز.","نوشتن Actual Result: The page showed a 500 error.","بیان ترتیب اتفاق‌ها در گزارش باگ: I clicked Pay, then the page froze."],m:[["Yesterday I test the flow.","Yesterday I tested the flow.","با yesterday و last week فعل باید گذشته باشد."],["The test didn't passed.","The test didn't pass.","بعد از didn't فعل ساده می‌آید."],["I finded a bug.","I found a bug.","find بی‌قاعده است."]],k:"yesterday، last week، two days ago، this morning، in the last release",q:[["The page ___ a 500 error when I clicked Pay.",["showed","shows","show"],"Actual Result گذشته است: showed."],["I ___ the screenshot to the developer an hour ago.",["sent","send","sended"],"send بی‌قاعده است: sent."],["The emails ___ late yesterday.",["were","was","are"],"emails جمع است: were."]]},
+g5:{f:[["صفت کوتاه","صفت + er + than","faster than، slower than"],["صفت بلند","more + صفت + than","more stable than، more expensive than"],["بی‌قاعده","good → better، bad → worse","Safari is worse than Chrome here."],["عالی‌ترین","the + صفت + est / the most + صفت","the fastest page، the most serious bug"]],u:["مقایسهٔ نسخهٔ قدیم و جدید: The new page is faster than the old one.","مقایسهٔ مرورگرها و دستگاه‌ها.","اولویت‌بندی باگ‌ها: This bug is more serious than that one.","گزارش performance: Load time is two seconds slower than production."],m:[["more faster","faster","با صفت کوتاه more نمی‌گذاریم."],["more good","better","good بی‌قاعده است."],["faster that","faster than","در مقایسه than می‌آید، نه that یا then."]],k:"than، much (much faster)، a bit (a bit slower)، the most",q:[["This is ___ bug in the release.",["the most serious","the more serious","most serious"],"عالی‌ترین با صفت بلند: the most serious."],["Staging2 is ___ slower than production.",["much","more","very"],"برای تأکید روی مقایسه much می‌آید، نه very."],["The new test is ___ than the old one.",["more stable","stabler than","most stable"],"stable را با more می‌گوییم."]]},
+g6:{f:[["حال استمراری","am / is / are + فعل+ing","The tests are running."],["حال ساده","فعل / فعل+s","We test on staging2."],["منفی استمراری","isn't / aren't + ing","The page isn't loading."]],u:["حال استمراری: کاری که همین الان در جریان است (The page isn't loading).","حال استمراری: کار موقتی این روزها (This week I'm testing the payment tickets).","حال ساده: عادت، قانون، رفتار ثابت (We usually test on staging2).","فعل‌هایی مثل know، need، want، see معمولاً ing نمی‌گیرند: I need a test account."],m:[["I am needing a vendor account.","I need a vendor account.","need حالت است نه کار، ing نمی‌گیرد."],["Now I test the payment.","Right now I'm testing the payment.","برای کاری که همین الان انجام می‌دهی استمراری لازم است."],["The page loading.","The page is loading.","is را فراموش نکن."]],k:"now، right now، at the moment، this week (استمراری) | usually، always، every day (ساده)",q:[["This week I ___ on the SEO tickets.",["am working","work","works"],"کار موقت این هفته: استمراری."],["I ___ a test account for the admin panel.",["need","am needing","needs"],"need ing نمی‌گیرد."],["Look, the page ___ at all!",["isn't loading","doesn't load","not loading"],"همین الان دارد اتفاق می‌افتد."]]},
+g7:{f:[["مثبت","have / has + p.p.","I have retested it."],["منفی","haven't / hasn't + p.p.","It hasn't been deployed yet."],["سؤالی","Have / Has + فاعل + p.p. …?","Have you checked the logs?"],["مجهول","has been + p.p.","The fix has been deployed."]],u:["نتیجه‌اش الان مهم است: I've found a blocker (پس الان نمی‌شود منتشر کرد).","تجربه بدون زمان مشخص: I've seen this bug before.","از گذشته تا الان با since/for: We have tested this page since Monday.","با just، already، yet، ever، never."],m:[["I have tested it yesterday.","I tested it yesterday.","با زمان مشخص گذشته (yesterday) حال کامل نمی‌آید."],["I am here since Monday.","I have been here since Monday.","«از … تا الان» در انگلیسی حال کامل می‌خواهد، نه حال ساده."],["since two days","for two days","for + مدت، since + نقطهٔ شروع."]],k:"just، already، yet، ever، never، since، for، so far",q:[["I ___ finished the test cases. Here they are.",["have just","just have","has just"],"just بین have و p.p. می‌آید."],["The fix ___ deployed yet.",["hasn't been","didn't be","isn't been"],"منفی مجهول حال کامل: hasn't been."],["We have used Cypress ___ two years.",["for","since","from"],"for + مدت زمان."]]},
+g8:{f:[["نوع ۰","If + حال ساده، حال ساده","If you click Save, the page reloads."],["نوع ۱","If + حال ساده، will + فعل","If the test fails, I'll write a report."],["نوع ۲","If + گذشته، would + فعل","If I had more time, I would automate it."]],u:["نوع ۰: رفتار ثابت سیستم، عالی برای Expected Result.","نوع ۱: اتفاق ممکن در آینده: If the fix is ready, I'll retest it today.","نوع ۲: حالت فرضی یا بعید: If we had more testers, we would cover Safari too.","unless یعنی if not: I can't sign off unless the fix is retested."],m:[["If the test will fail, I will report it.","If the test fails, I will report it.","بعد از if معمولاً will نمی‌آید."],["If I have more time, I would automate it.","If I had more time, I would automate it.","با would، بخش if گذشته است."],["If I was you…","If I were you…","در حالت رسمی و نصیحت، were رایج است."]],k:"if، unless، as soon as، when",q:[["If the fix ___ ready today, I'll retest it.",["is","will be","would be"],"بعد از if، will نمی‌آید."],["I can't sign off ___ the blocker is fixed.",["unless","if","when not"],"unless یعنی «مگر اینکه»."],["If we ___ more testers, we would test Safari too.",["had","have","will have"],"نوع ۲: گذشته."]]},
+g9:{f:[["توصیه","should / shouldn't + فعل","You should add a test for Safari."],["قانون / الزام","must / have to + فعل","We must test both sides."],["ممنوع","mustn't + فعل","The client mustn't sign first."],["لازم نیست","don't have to + فعل","You don't have to rerun everything."],["گذشته","had to","I had to wait for the deploy."]],u:["پیشنهاد مؤدبانه به دولوپر: Maybe we should add a loading state.","قانون‌های تیم: We must restore data after testing.","گفتن ممنوعیت: You mustn't change vendor payment settings.","گفتن غیرلازم: You don't have to test WordPress pages."],m:[["You must to test it.","You must test it.","بعد از must و should هرگز to نمی‌آید."],["He have to test it.","He has to test it.","با he/she/it: has to."],["mustn't = لازم نیست","don't have to = لازم نیست","mustn't یعنی ممنوع؛ این دو را قاطی نکن."]],k:"should (توصیه)، must (قانون)، have to (الزام بیرونی)",q:[["You ___ change the vendor's payment settings on staging2.",["mustn't","don't have to","shouldn't to"],"قانون تیم: ممنوع است."],["Yesterday I ___ wait two hours for the deploy.",["had to","must","have to"],"گذشتهٔ must/have to: had to."],["Maybe we ___ add a loading spinner here.",["should","must to","have"],"پیشنهاد مؤدبانه: should."]]},
+g10:{f:[["حال","am/is/are + p.p.","Emails are sent after each step."],["گذشته","was/were + p.p.","Two bookings were created."],["حال کامل","has/have been + p.p.","The fix has been deployed."],["آینده","will be + p.p.","It will be released on Friday."],["با modal","must/should/can be + p.p.","This case should be automated."]],u:["وقتی کنندهٔ کار مهم نیست یا معلوم نیست: Two payments were created.","در Expected Result: An email is sent to the vendor.","در گزارش باگ، رسمی‌تر و بی‌طرف‌تر است.","by برای ذکر کننده: The booking was cancelled by the admin."],m:[["Two bookings created.","Two bookings were created.","be (were) را فراموش نکن."],["The email was send.","The email was sent.","بعد از be، p.p. (شکل سوم) می‌آید."],["It will deployed.","It will be deployed.","آینده مجهول: will be + p.p."]],k:"by، is sent، was created، has been fixed",q:[["An email ___ to the vendor after the client pays.",["is sent","sends","is send"],"مجهول حال با p.p.: is sent."],["The booking was cancelled ___ the admin.",["by","from","with"],"کننده در مجهول با by."],["This case should ___ in Cypress.",["be automated","automated","automate"],"modal + be + p.p."]]},
+g11:{f:[["ساختار","If + had + p.p.، would have + p.p.","If we had tested Safari, we would have found it."],["منفی","hadn't + p.p. / wouldn't have + p.p.","If we hadn't skipped it, it wouldn't have broken."],["امکان","could have / might have + p.p.","We could have caught it earlier."]],u:["جلسهٔ بررسی بعد از باگ (post-mortem): چه می‌شد اگر…","حسرت یا درس گرفتن از گذشته.","مؤدبانه گفتن اشتباه دیگران: If the diff had been shared, I could have tested faster."],m:[["If we would have tested it…","If we had tested it…","در بخش if، would نمی‌آید."],["we would found it","we would have found it","have را فراموش نکن."],["If we tested Safari, we would have found it.","If we had tested Safari…","بخش if باید had + p.p. باشد."]],k:"if + had، would have، could have، might have",q:[["We ___ it earlier if we had checked the logs.",["could have caught","could catch","caught"],"امکان در گذشته: could have + p.p."],["If the dev ___ the PR, I would have tested it.",["hadn't forgotten","didn't forget","wouldn't forget"],"بخش if منفی: hadn't + p.p."],["If we had run the regression, the bug ___ production.",["wouldn't have reached","wouldn't reach","didn't reach"],"نتیجه در گذشته."]]},
+g12:{f:[["زمان‌ها","is → was، are → were، will → would، can → could","He said it was on staging."],["حال کامل / گذشته","has done → had done","She said she had fixed it."],["say / tell","say (that)… / tell someone (that)…","He told me it was ready."],["سؤال","asked + if/wh + جملهٔ خبری","She asked if I had retested it."]],u:["گزارش حرف دولوپر یا مدیر در جلسه یا تیکت.","نوشتن کامنت Jira: The dev said the fix was deployed at 10:00.","در صحبت روزمره، اگر حرف هنوز درست است می‌شود زمان را عوض نکرد: He said it is on staging (هنوز هست)."],m:[["He said me it was ready.","He told me it was ready.","say بدون مفعول؛ با مفعول tell."],["She asked where is the log.","She asked where the log was.","در سؤال غیرمستقیم ترتیب جمله خبری است."],["He asked do I need help.","He asked if I needed help.","سؤال بله/نه: if یا whether."]],k:"said، told، asked، mentioned، explained",q:[["She asked ___ I had retested the ticket.",["if","that","do"],"سؤال بله/نه: if."],["The dev ___ that the fix was on staging2.",["mentioned","told","said me"],"mentioned مثل said بدون مفعول می‌آید."],["She said she ___ the bug the day before.",["had fixed","has fixed","fixes"],"گذشته یک قدم عقب: had + p.p."]]},
+g13:{f:[["ساختار","قید منفی + فعل کمکی + فاعل + فعل","Never have I seen such a bug."],["حال ساده","Rarely do we …","Rarely do we release on Friday."],["گذشته","Not only did it …","Not only did it fail, but it also…"]],u:["فقط در انگلیسی رسمی و ارائه‌ها برای تأکید.","در صحبت عادی همان ترتیب معمول کافی است: I've never seen such a bug.","قیدهای رایج: Never، Rarely، Seldom، Not only، Hardly … when، No sooner … than، Only after."],m:[["Never I have seen…","Never have I seen…","جای فاعل و فعل کمکی باید عوض شود."],["Rarely we see…","Rarely do we see…","وقتی فعل کمکی نیست، do/does/did اضافه کن."],["Only after we retested it, we signed off.","Only after we retested it did we sign off.","بعد از Only after… جملهٔ اصلی وارونه می‌شود."]],k:"Never، Rarely، Seldom، Not only، Hardly، Only after",q:[["Only after the fix was retested ___ off.",["did we sign","we signed","we did sign"],"Only after + وارونگی در جملهٔ اصلی."],["Seldom ___ such a clean release.",["have we had","we have had","we had"],"Seldom + فعل کمکی + فاعل."],["No sooner ___ deployed than the alerts started.",["had it","it had","did it"],"No sooner had … than."]]},
+g14:{f:[["گذشته → حال","If + had + p.p.، would + فعل (now)","If we had automated it, we wouldn't be so busy now."],["همیشه → گذشته","If + گذشته، would have + p.p.","If he weren't careful, he would have missed it."]],u:["وقتی تصمیم گذشته روی وضعیت الان اثر دارد.","وقتی یک ویژگی همیشگی روی اتفاق گذشته اثر داشته.","در جلسه‌های بررسی پروژه و پیشنهاد بهبود."],m:[["If we had automated it, we wouldn't have been busy now.","…we wouldn't be busy now.","now نشان می‌دهد نتیجه در حال است: would + فعل."],["If he wasn't careful, he would miss it last week.","…he would have missed it last week.","last week یعنی نتیجه در گذشته."]],k:"now، today، right now (نتیجهٔ حال) | yesterday، last week (نتیجهٔ گذشته)",q:[["If I had learned Cypress earlier, I ___ more tests now.",["would write","would have written","will write"],"now یعنی نتیجهٔ حال."],["If she ___ so detail-oriented, she would have missed that bug.",["weren't","hadn't been","isn't"],"ویژگی همیشگی: گذشتهٔ ساده (weren't)."],["If they had hired another tester, we ___ behind schedule today.",["wouldn't be","wouldn't have been","aren't"],"today یعنی نتیجهٔ حال."]]},
+g15:{f:[["آرزو دربارهٔ حال","wish + گذشته","I wish we had more tests."],["پشیمانی از گذشته","wish + had + p.p.","I wish I had checked the cache."],["گله از رفتار دیگران","wish + would","I wish they would share the diff."],["if only","مثل wish ولی قوی‌تر","If only it would stop failing!"]],u:["حرف زدن دربارهٔ چیزی که دلت می‌خواهد فرق داشته باشد.","پشیمانی در جلسهٔ بررسی: I wish I had tested on Safari.","گله‌ای مؤدبانه از رفتار تکراری: I wish the build would run faster."],m:[["I wish I have more time.","I wish I had more time.","برای حال، فعل یک قدم به گذشته می‌رود."],["I wish I checked it yesterday.","I wish I had checked it yesterday.","برای گذشته: had + p.p."],["I wish I would be faster.","I wish I were faster.","would برای خودت معمولاً نمی‌آید؛ برای رفتار دیگران است."]],k:"wish، if only، I'd rather",q:[["I wish I ___ about this bug before the release.",["had known","knew","know"],"پشیمانی از گذشته: had + p.p."],["I wish the build ___ faster. It takes forever!",["would run","ran","runs"],"گله از چیزی که اذیت می‌کند: would."],["I wish I ___ more time to automate these cases.",["had","would have","have"],"آرزو برای حال: گذشتهٔ ساده."]]}
+};
+G.forEach(g=>{const x=GX[g.id];if(x&&x.q)g.q=g.q.concat(x.q)});
+
+const T=[
+{id:"t1",lv:0,t:"معرفی خود در تیم",en:"It is your first week in the team. A new colleague asks about you and your QA work.",turns:[["Hi! Are you new here?",["Yes, I'm the new QA engineer.","Yes, I am new here is.","No, I am here."],"خودت را با نقشت معرفی کن: I'm the new …"],["What do you do?",["I test the website and find bugs.","I do bugs.","I am testing fine."],"What do you do? یعنی کارت چیست."],["Which part of the site do you test?",["I test the booking pages.","I test part.","Yes, I test it."],"جواب مشخص بده: کدام صفحه‌ها."],["Nice to meet you!",["Nice to meet you too.","Me too nice.","Thanks, bye."],"جواب استاندارد: Nice to meet you too."]]},
+{id:"t2",lv:0,t:"گزارش سادهٔ باگ",en:"You tell a developer about a simple bug you found.",turns:[["Hi, what's the problem?",["The Save button doesn't work on the vendor page.","Button is problem.","I have a problem button."],"بگو چه چیزی، کجا، کار نمی‌کند."],["Which browser?",["Chrome, on my laptop.","Yes, browser.","I browser Chrome."],"کوتاه و دقیق جواب بده."],["Can you send me a screenshot?",["Sure, I'll send it now.","Yes, I can screenshot you.","Screenshot is sent me."],"I'll send it now برای قول کار فوری."]]},
+{id:"t3",lv:1,t:"جلسهٔ روزانه (Daily stand-up)",en:"The daily stand-up meeting. Your manager asks for your update.",turns:[["Good morning! What did you do yesterday?",["I tested the payment ticket and found two bugs.","I test yesterday payment.","Yesterday is test."],"برای دیروز از گذشتهٔ ساده استفاده کن."],["What are you working on today?",["Today I'm writing test cases for the new booking step.","Today I write yesterday.","I am work today on test."],"برای کار امروز: I'm + ing."],["Is anything blocking you?",["Yes, I need a vendor account on staging2.","No blocking me.","Yes, I am blocked person."],"I need … برای گفتن چیزی که لازم داری."]]},
+{id:"t4",lv:1,t:"درخواست اطلاعات از دولوپر",en:"You ask a developer for the information you need to test their ticket.",turns:[["Hi, the ticket is ready for QA.",["Great, thanks. Is it deployed on staging2?","Okay, give me ticket.","Ready is good."],"اول مطمئن شو تغییر روی سرور تست هست."],["Yes, it's on staging2 now.",["Could you share the PR diff, please?","Send diff now.","I want the diff you."],"Could you …, please? درخواست مؤدبانه است."],["Sure. Anything else?",["Yes, which account should I use for the vendor side?","No anything.","Yes, accounts is what?"],"Which … should I use? برای پرسیدن جزئیات."]]},
+{id:"t5",lv:2,t:"توضیح باگ به مدیر",en:"In a meeting, your manager asks about a bug you reported in the booking flow.",turns:[["Can you explain the bug you found?",["Sure. The client can sign the contract before the vendor chooses one.","The contract is bug, client sign.","I found, it is bad."],"مشکل را در یک جملهٔ کامل و واضح بگو."],["How serious is it?",["It's high severity, because it breaks the booking flow.","It is very much.","Serious is high."],"شدت + دلیل با because."],["Can you reproduce it every time?",["Yes, I've reproduced it three times on staging2.","Yes, I reproduce yesterday always.","Every time is yes."],"حال کامل برای تجربه: I've reproduced it."],["Okay. What do you suggest?",["I think we should block the release until it's fixed.","I suggest you fix.","Release is no."],"I think we should … برای پیشنهاد."]]},
+{id:"t6",lv:2,t:"وقتی حرف مدیر را نمی‌فهمی",en:"Your manager gives you a fast instruction full of jargon that you don't fully understand.",turns:[["Can you run the regression suite on staging before EOD and flag anything blocking?",["Sorry, could you say that a bit more slowly?","What? Again.","I don't understand you speaking."],"مؤدبانه بخواه آهسته‌تر بگوید."],["Sure. Run all the old tests on staging today, and tell me about any big problems.",["Just to check, you mean before the end of the day?","Okay EOD is yes.","Tell me the problems."],"Just to check … برای مطمئن شدن از منظور."],["Exactly. Thanks!",["No problem, I'll send you an update this afternoon.","Thanks you too.","Okay, bye problem."],"با یک قول مشخص جمع‌بندی کن."]]},
+{id:"t7",lv:3,t:"مخالفت مؤدبانه با انتشار",en:"Your manager wants to release today, but you found a serious bug in payments.",turns:[["We'd like to release this afternoon. Is QA done?",["Not quite. I've found an issue that I think is a blocker.","No, QA is not and release no.","Yes but bug."],"Not quite نرم‌تر از No است."],["Can't we release and fix it later?",["I understand the pressure, but it affects payments, so I'd rather not risk it.","No, you can't.","We can, maybe, I don't know."],"همدلی + دلیل + I'd rather not."],["Fair enough. How long do you need?",["If the fix is deployed by noon, I can retest and sign off by four.","Long time.","I need until finished."],"زمان مشخص با شرط بده."]]},
+{id:"t8",lv:3,t:"عدم تطابق تیکت و تغییر دولوپر",en:"You found a mismatch between the ticket's acceptance criteria and the developer's change, and discuss it with the developer.",turns:[["Hi, any problems with my ticket?",["Just one question. The acceptance criteria say six to eight headings, but your test checks seven to nine.","Your ticket is wrong.","Problem is headings, many."],"مشکل را به‌صورت سؤال و با جزئیات بگو، نه اتهام."],["Oh, I followed the latest Slack note.",["I see. Could you confirm with the manager which one is correct, so I test the right thing?","Slack is not important.","Okay, I test anything."],"هیچ‌وقت خودت یکی را انتخاب نکن؛ تأیید بخواه."],["Sure, I'll ask her now.",["Thanks. In the meantime, I'll test the other acceptance criteria.","Okay, I wait nothing.","Thanks, bye bye."],"In the meantime یعنی «در این فاصله»."]]},
+{id:"t9",lv:4,t:"ارائهٔ نتیجهٔ تست در جلسه",en:"You present the test results of a large ticket to the team and answer their questions.",turns:[["So, what's the overall status of the ticket?",["We ran forty cases on staging2: thirty-five passed, three failed and two are blocked by missing test data.","Most is pass, some fail.","It is good mostly I think."],"عددهای دقیق بده: Pass، Fail، Blocked."],["Are any of the failures critical?",["One is, as it gives reopened bookings a new booking number. The other two are minor UI issues.","Yes critical is one.","I don't know which."],"مهم‌ترین را جدا کن و بقیه را خلاصه بگو."],["Can we ship with the minor ones?",["I'd say yes, provided they're logged as follow-up tickets, but the booking number issue needs fixing first.","Yes ship.","Maybe yes maybe no."],"provided … یعنی «به شرط اینکه»."]]},
+{id:"t10",lv:4,t:"پیشنهاد اتوماسیون با Cypress",en:"You propose more Cypress automation to your manager, who worries about the time cost.",turns:[["Automating all of this sounds expensive. Is it worth it?",["It's a fair concern. It'll take about a week at first, but it would save us roughly a day of manual testing every release.","Yes it's worth, trust me.","Expensive is not."],"نگرانی را بپذیر، بعد با عدد جواب بده."],["What if the tests turn out to be flaky?",["We'd mitigate that by automating only stable checks first, like meta tags and redirects, and keeping visual checks manual.","Then we delete them.","They won't be flaky."],"ریسک را با یک برنامهٔ مشخص کم کن."],["I'm still not entirely convinced.",["That's understandable. Could I run a two-week pilot on the SEO tickets and share the results?","Okay, your problem.","You should be convinced."],"همدلی و پیشنهاد یک قدم کوچک."]]},
+{id:"t11",lv:2,t:"صحبت با مدیر دربارهٔ ساعت کاری و مرخصی",en:"You talk to your manager about working more hours and asking for one more vacation day.",turns:[["Hi! You wanted to talk to me?",["Yes. I'd like to talk about my working hours.","Yes. I want talk about my hours work.","Yes. I like talking my working hours."],"«I'd like to talk about…» مؤدبانه و رایج است."],["Sure. What would you like to change?",["I can work one more hour a day.","I can working one hour more every day.","I can to work one more hour in day."],"بعد از can فعل ساده می‌آید: can work."],["That's possible. Anything else?",["If I work more hours, how would that change my salary?","If I will work more hours, how my salary change?","If I working more hours, what my salary?"],"بعد از If زمان حال ساده: If I work…"],["Your salary would go up with your hours.",["Great. Could I also have one more vacation day?","Great. Can I also take one more vacation days?","Great. I want also one vacation day more."],"«Could I…?» درخواستی مؤدبانه است. day مفرد است."],["Let me check and get back to you this week.",["Thank you. Could you send me the details in writing?","Thank you. You send me details written?","Thanks. Please you send the details for writing."],"in writing یعنی کتبی."]]}
+];
+const L=[
+{d:["The page is slow.","I found a bug.","Click the Save button.","The test is ready.","The email did not arrive."],p:"Hi, I'm Sara. I work in the QA team. Every morning I check the website. Today I found a bug on the login page. I wrote a ticket and sent it to the developer.",q:[["Where does Sara work?","In the QA team","In the sales team","At a hotel"],["What does she do every morning?","She checks the website","She writes code","She calls clients"],["Where was the bug?","On the login page","On the payment page","In an email"]]},
+{d:["The booking number is on the first page.","Could you send me a screenshot, please?","The payment failed with the test card.","I tested the vendor side yesterday.","The new page is faster than the old one."],p:"Yesterday, a client booked a wedding package. The vendor received an email, but the client did not. I tested the flow again on staging and saw the same problem. I attached two screenshots to the ticket and told the developer.",q:[["Who did not receive an email?","The client","The vendor","The developer"],["Where did the tester check the flow again?","On staging","On production","On a phone"],["What did the tester attach to the ticket?","Two screenshots","A video","A contract"]]},
+{d:["I've retested the ticket and it passes now.","If the payment fails, the client gets an error message.","The fix has been deployed to staging.","Could you share the acceptance criteria?","We should test both the client and the vendor side."],p:"Before a release, our team runs a regression test. We check the most important flows, like booking, payment and emails, to make sure nothing old is broken. If a serious bug is found, the release is delayed until it is fixed and retested.",q:[["When does the team run a regression test?","Before a release","After every meeting","Once a year"],["Why do they run it?","To make sure nothing old is broken","To find new clients","To write new features"],["What happens if a serious bug is found?","The release is delayed","The bug is ignored","The client is called"]]},
+{d:["The test is flaky, so it fails only on some runs.","Had we checked the cache, we would have found the issue sooner.","The old URL should redirect to the new one.","It's widely believed that the bug is caused by a timeout.","Despite the fix, a double submit still creates two bookings."],p:"Last week a client clicked the pay button twice on a slow connection, and two payments were created. The developer added a check that disables the button after the first click. In my retest I used slow 3G throttling and tried to submit twice. Only one payment was created, but the error message on the second click was confusing, so I logged it as a minor follow-up.",q:[["What caused two payments?","Clicking pay twice on a slow connection","A wrong price","A broken email"],["How did the tester retest it?","With slow 3G throttling and a double click","On production","By asking the client"],["What did the tester log as a follow-up?","A confusing error message","A second payment","A server crash"]]},
+{d:["Not only did the fix resolve the issue, but it also improved load time.","There is a discrepancy between the totals on the client and vendor sides.","Were it not for the regression suite, the bug would have reached production.","The failure is intermittent and only appears under heavy load.","I can't sign off on the release until the blocker is retested."],p:"When a ticket's description and the developer's change disagree, a senior tester should never silently pick one. Instead, they list the mismatch as an open question, test what both versions imply where possible, and ask the product owner to confirm the intended behaviour. This avoids a situation where a ticket passes QA but still fails to meet the business requirement.",q:[["What should a tester do when the description and the change disagree?","List the mismatch as an open question","Pick the developer's version","Ignore the description"],["Who should confirm the intended behaviour?","The product owner","The client","Another tester"],["What problem does this avoid?","A ticket passing QA but missing the business need","A slow website","Too many meetings"]]}
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const today=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const MIC='<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>';
+
+/* ---------- state ---------- */
+const KEY="eng-app-v1";
+const blank=()=>({v:1,level:null,goal:"work",xp:0,day:0,dxp:0,streak:0,sec:{voc:0,gra:0,tal:0,lis:0},words:{},les:{},tal:{},lis:{},hist:[],xw:{},mis:[],u:0});
+let S=blank();
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.v)S=Object.assign(blank(),j)}catch(e){}
+let ref=null,busy=false,pend=false,tmr=0;
+const push=()=>{if(!ref)return;if(busy){pend=true;return}busy=true;Promise.resolve().then(()=>ref.set(JSON.parse(JSON.stringify(S)))).catch(()=>{}).finally(()=>{busy=false;if(pend){pend=false;push()}})};
+const save=()=>{S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(push,1500)};
+const addXP=n=>{const t=today();if(S.day!==t){S.streak=S.day===t-1?S.streak+1:1;S.day=t;S.dxp=0}S.xp+=n;S.dxp+=n;save();stats()};
+const streak=()=>S.day>=today()-1?S.streak:0;
+const overall=()=>Math.round((S.sec.voc+S.sec.gra+S.sec.tal+S.sec.lis)/4);
+
+let feedW=[];
+const okW=w=>Array.isArray(w)&&w.length>=3&&w.slice(0,3).every(x=>typeof x==="string")&&/^[a-z][a-z' -]{0,39}$/i.test(w[0].trim())&&new RegExp("\\b"+w[0].trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(w[2]);
+const words=l=>{if(l===5){const seen=new Set(),out=[];feedW.concat((S.xw&&S.xw[5])||[]).forEach(w=>{const k=w[0].toLowerCase();if(!seen.has(k)){seen.add(k);out.push(w)}});return out}return W[l].concat((S.xw&&S.xw[l])||[])};
+const vl=()=>S.deck==="work"?5:S.sec.voc;
+const prog=k=>{const l=S.sec[k];
+  if(k==="voc"){const a=words(l);return a.filter(w=>(S.words[w[0]]?.b||0)>=2).length/a.length}
+  if(k==="gra"){const a=G.filter(g=>g.lv===l);return a.filter(g=>(S.les[g.id]||0)>=.75).length/a.length}
+  if(k==="tal"){const a=T.filter(g=>g.lv===l);return a.filter(g=>(S.tal[g.id]||0)>=.75).length/a.length}
+  return ["d","p"].filter(x=>(S.lis[l+x]||0)>=.7).length/2};
+
+/* ---------- speech ---------- */
+let tts=null,dict=null,sample=null;
+const webDict=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null;
+  const st=on=>{const m=document.getElementById("mic");if(m)m.classList.toggle("on",on)};
+  return {web:1,start:()=>new Promise((res,rej)=>{try{rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
+      rec.onresult=e=>{const t=Array.from(e.results).map(r=>r[0].transcript).join(" ");const ta=document.getElementById("msg");if(ta)ta.value=(ta.value+" "+t).trim()};
+      rec.onerror=e=>{st(false);const er=document.getElementById("err");if(er)er.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"اجازهٔ میکروفون داده نشد. از میکروفونِ کیبورد گوشی استفاده کن.":"صدایی شنیده نشد، دوباره بزن."};
+      rec.onend=()=>st(false);rec.start();st(true);res()}catch(e){st(false);rej(e)}}),
+    stop:()=>{try{rec&&rec.stop()}catch(e){}st(false);return Promise.resolve()}}};
+dict=webDict();
+const bestVoice=()=>{const vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en[-_](US|GB)/i.test(v.lang));for(const re of [/natural/i,/Google US English/i,/Samantha/i,/Jenny|Aria|Ava|Allison/i,/Google UK English Female/i,/Daniel/i])for(const v of vs)if(re.test(v.name))return v;return vs[0]};
+const webSay=(text,rate)=>new Promise(r=>{try{const ss=window.speechSynthesis;if(!ss)return r();ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;const v=bestVoice();if(v)u.voice=v;u.onend=u.onerror=()=>r();ss.speak(u)}catch(e){r()}});
+const say=(text,slow)=>{const base=S.rate||.9,rate=slow==="chat"?Math.max(.7,base-.1):slow?Math.max(.7,base-.2):base;
+  if(tts)return tts.speak(text,{language:"en",rate,voice:S.voice||"rounded"}).catch(e=>{if(e&&e.code==="not_granted"){tts=null;return webSay(text,rate)}});
+  return webSay(text,rate)};
+
+/* ---------- top bar ---------- */
+const stats=()=>{$("#stats").innerHTML=(S.level==null?"":`<span class="pill">سطح <b class="en">${LV[overall()]}</b></span>`)+`<span class="pill">${fa(streak())} روز پیاپی</span><span class="pill">${fa(S.xp)} امتیاز</span>`};
+
+/* ---------- router ---------- */
+const app=$("#app");
+const V={};
+let cur=["home"];
+const IC={coach:"M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.4 0 8 2.2 8 5v3H4v-3c0-2.8 3.6-5 8-5z",voc:"M6 2h11a2 2 0 0 1 2 2v16a1 1 0 0 1-1 1H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm0 15a1 1 0 0 0 0 2h11v-2z",gra:"M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z",tal:"M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 1-2z",lis:"M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z",home:"M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z",today:"M13 2L4 14h7l-1 8 9-12h-7z",kb:"M12 2l10 5-10 5L2 7zm-8.5 9.2L12 15.5l8.5-4.3L22 12l-10 5-10-5zm0 5L12 20.5l8.5-4.3L22 17l-10 5-10-5z",mis:"M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",tgt:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const TABS=[["home","خانه"],["today","امروز"],["coach","سارا"],["voc","واژگان"],["tal","مکالمه"]];
+const tabbar=()=>{const t=document.getElementById("tabbar");if(!t)return;const v=cur&&cur[0];const on=v==="scen"?"tal":cur&&cur[0]==="coach"?"coach":v;t.innerHTML=S.level==null?"":TABS.map(([k,n])=>`<button data-a="go" data-v="${k}" aria-current="${on===k}">${ico(k)}<span>${n}</span></button>`).join("");t.style.display=v==="quiz"?"none":""};
+const go=(v,a)=>{cur=[v,a];window.speechSynthesis&&speechSynthesis.cancel();(V[v]||V.home)(a);window.scrollTo(0,0);stats();tabbar()};
+
+const gen=async p=>{if(typeof p==="string"&&p.startsWith(CTX)&&typeof kbCtx==="function")p+=kbCtx(p.slice(CTX.length,CTX.length+500));if(sample.json)return await sample.json(p,{modelTier:"quick",cache:false});const x=await sample(p,{cache:false});return JSON.parse(x.text.match(/\{[\s\S]*\}/)[0])};
+const genErr=e=>e&&e.code==="rate_limited"?"کمی صبر کن و دوباره امتحان کن.":e&&e.code==="not_granted"?"اجازهٔ استفاده از Claude داده نشد.":"ساختن تمرین تازه نشد؛ دوباره امتحان کن.";
+const goalTxt=()=>(GOALS.find(g=>g[0]===S.goal)||GOALS[0])[1];
+const genBtn=(id,label)=>sample?`<div class="row" style="margin-top:14px"><button class="btn alt" id="${id}">${label}</button><span class="mut" id="${id}m"></span></div>`:"";
+const busyBtn=(id,on)=>{const b=$("#"+id);if(b){b.disabled=on;$("#"+id+"m").textContent=on?"Claude دارد می‌سازد…":""}};
+const TRK="eng-tr-v1";let TR={};try{TR=JSON.parse(localStorage.getItem(TRK)||"{}")||{}}catch(e){}
+const TRP={};const trans=en=>TR[en]?Promise.resolve(TR[en]):(TRP[en]=TRP[en]||trans0(en).finally(()=>{delete TRP[en]}));
+const trans0=async en=>{if(TR[en])return TR[en];if(!sample)return "";
+  const x=await sample(`Translate the following English into natural, simple Persian (Farsi). It is from a QA engineer's workplace (bookings, vendors, clients, tests, bugs); keep technical words like staging, Cypress, booking number in English where Persian speakers normally do. Translate each line separately and keep the same line breaks. Reply with the Persian translation only, nothing else.\n\n${en}`,{modelTier:"quick"});
+  const t=String(x&&x.text||"").trim().slice(0,600);if(t){TR[en]=t;try{const k=Object.keys(TR);if(k.length>800)delete TR[k[0]];localStorage.setItem(TRK,JSON.stringify(TR))}catch(e){}}return t};
+const showTr=(el,en)=>{if(!el||!en)return;if(!sample&&!TR[en]){el.remove();return}
+  el.textContent=TR[en]?"":"در حال ترجمه…";
+  trans(en).then(t=>{if(!el.isConnected)return;if(!t){el.remove();return}el.innerHTML="";const b=document.createElement("b");b.textContent="معنی: ";el.append(b);t.split("\n").forEach((ln,n)=>{if(n)el.append(document.createElement("br"));el.append(document.createTextNode(ln))})}).catch(()=>{if(el.isConnected)el.remove()})};
+/* ---------- quiz engine ---------- */
+function quiz(o){
+  cur=["quiz"];let i=0,ok=0,last=null,j=0,r=0,bad=0;S.mis=S.mis||[];
+  const rep=o.noRep?[]:S.mis.filter(m=>m.k===o.k).slice(0,3);
+  const slots=new Set(rep.map((_,n)=>1+n*2));
+  const nextItem=()=>{if(slots.has(i)&&r<rep.length)return misItem(rep[r++]);const it=o.next(j,last);if(it){j++;return it}return r<rep.length?misItem(rep[r++]):null};
+  const step=()=>{
+    const it=nextItem();
+    if(!it)return end();
+    const tot=o.total()+rep.length;
+    app.innerHTML=`<section class="band"><div class="qz" style="--c:${SEC[o.k].c};--on:${SEC[o.k].on}">
+      <div class="qtop"><button class="ghost" id="qx">✕ خروج</button><div class="bar"><i style="width:${i/tot*100}%"></i></div><span class="cnt">${fa(i+1)} از ${fa(tot)}</span></div>
+      ${o.pre?o.pre():""}<p class="qlab">${it.lab}</p>
+      ${it.q?`<div class="qq ${it.qen?"en":""}">${it.q}</div>`:""}
+      ${it.say?`<div class="spk"><button id="p1">${SPK} پخش</button><button class="s2" id="p2">آهسته</button></div>`:""}
+      <div id="body"></div><div id="fb"></div></div></section>`;
+    $("#qx").onclick=()=>o.exit();
+    if(it.say){$("#p1").onclick=()=>say(it.say);$("#p2").onclick=()=>say(it.say,1)}
+    o.bind&&o.bind();
+    const body=$("#body");
+    if(it.k==="mc"){
+      const opts=shuf(it.opts);
+      body.innerHTML=`<div class="opts">${opts.map((t,n)=>`<button class="opt ${it.oen?"en":""}" data-n="${n}">${esc(t)}</button>`).join("")}</div>`;
+      body.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+        const good=opts[+b.dataset.n]===it.ans;
+        body.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(opts[+x.dataset.n]===it.ans)x.classList.add("y")});
+        if(!good)b.classList.add("n");
+        result(good,it);
+      });
+    }else if(it.k==="ord"){
+      const tw=it.target.split(" ");let pool=shuf(tw.map((w,n)=>({w,n}))),built=[];
+      const draw=()=>{body.innerHTML=`<div class="built" id="bt">${built.map((x,n)=>`<button class="w" data-b="${n}">${esc(x.w)}</button>`).join("")}</div><div class="pool">${pool.map((x,n)=>`<button class="w" data-p="${n}">${esc(x.w)}</button>`).join("")}</div><div class="row" style="margin-top:12px"><button class="btn" id="chk" ${pool.length?"disabled":""}>بررسی</button></div>`;
+        body.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{built.push(pool.splice(+b.dataset.p,1)[0]);draw()});
+        body.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{pool.push(built.splice(+b.dataset.b,1)[0]);draw()});
+        $("#chk").onclick=()=>{const good=built.map(x=>x.w).join(" ")===it.target;body.querySelectorAll("button").forEach(x=>x.disabled=true);result(good,it)}};
+      draw();
+    }else if(it.k==="dict"){
+      body.innerHTML=`<input class="tx" id="tx" autocomplete="off" spellcheck="false" placeholder="Type what you hear…"><div class="row" style="margin-top:12px"><button class="btn" id="chk">بررسی</button></div>`;
+      const tx=$("#tx");tx.focus();
+      const chk=()=>{const t=norm(it.say),u=norm(tx.value);
+        const m=t.map(()=>0),dp=Array.from({length:t.length+1},()=>new Array(u.length+1).fill(0));
+        for(let a=t.length-1;a>=0;a--)for(let b=u.length-1;b>=0;b--)dp[a][b]=t[a]===u[b]?dp[a+1][b+1]+1:Math.max(dp[a+1][b],dp[a][b+1]);
+        let a=0,b=0;while(a<t.length&&b<u.length){if(t[a]===u[b]){m[a]=1;a++;b++}else if(dp[a+1][b]>=dp[a][b+1])a++;else b++}
+        const sc=dp[0][0]/Math.max(t.length,u.length,1);
+        it.why=`<p class="en diff" style="font-size:19px">${it.say.split(/\s+/).map((w,n)=>`<span class="${m[n]?"":"m"}">${esc(w)}</span>`).join(" ")}</p><p class="mut">کلمه‌های خط‌دار را درست ننوشتی. دقت: ${fa(Math.round(sc*100))}٪</p>`;
+        tx.disabled=true;$("#chk").disabled=true;result(sc>=.8,it)};
+      $("#chk").onclick=chk;tx.onkeydown=e=>{if(e.key==="Enter"&&!tx.disabled)chk()};
+    }
+    else if(it.k==="spk"){
+      body.innerHTML=`${it.show?`<p class="qq en" style="font-size:clamp(20px,3.4vw,28px)">${esc(it.show)}</p>`:""}${it.hint2?`<p class="mut">${esc(it.hint2)}</p>`:""}${it.fa?`<p class="qq" id="faq" style="font-size:clamp(20px,3.4vw,26px)">${esc(it.fa)}</p>`:""}${it.hint?`<p class="mut">راهنما: <b class="en">${esc(it.hint)}</b></p>`:""}
+      <div class="comp" style="position:static"><textarea id="msg" rows="2" placeholder="Say it, or type it…"></textarea>${dict?`<button class="btn alt mic" id="mic" aria-label="میکروفون">${MICB}</button>`:""}<button class="btn" id="chk">بررسی</button></div>
+      <p class="mut" id="err">${dict?"میکروفون را بزن و بلند بگو، بعد «بررسی».":"اول بلند بگو، بعد همان را تایپ کن و «بررسی» را بزن."}</p>`;
+      it.prep&&it.prep();micBind();
+      const chk=async()=>{const b=$("#chk");if(b.disabled)return;b.disabled=true;if(dict&&$("#mic")&&$("#mic").classList.contains("on")){try{await dict.stop()}catch(e){}}
+        const u=$("#msg").value.trim();if(!u){b.disabled=false;$("#err").textContent="اول جمله را بگو یا بنویس.";return}
+        $("#err").textContent="در حال بررسی…";const res=await it.judge(u,it);$("#err").textContent="";it.why=res.why;$("#msg").disabled=true;result(res.good,it)};
+      $("#chk").onclick=chk;$("#msg").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chk()}};
+    }
+    if(it.auto)setTimeout(()=>say(it.say),250);
+  };
+  const result=(good,it)=>{
+    if(good)ok++;else bad++;last=good;it.res&&it.res(good);if(it.mis)track(it.mis,good);
+    $("#fb").innerHTML=`<div class="fb ${good?"y":"n"}"><h4>${good?pick(["آفرین! درسته","عالی!","دقیقاً!"]):"نه دقیقاً"}</h4>${!good&&it.ans&&it.k!=="dict"?`<p>جواب درست: <b class="${it.oen?"en":""}">${esc(it.ans)}</b></p>`:""}${it.k==="ord"?`<p class="en"><b>${esc(it.target)}</b></p>`:""}${it.why?`<div>${it.why}</div>`:""}${it.tr?'<p class="trl" id="trl" dir="rtl"></p>':""}<button class="btn" id="nx">ادامه ←</button></div>`;
+    if(it.tr)showTr($("#trl"),it.tr);
+    const nx=$("#nx");nx.focus({preventScroll:true});nx.scrollIntoView({block:"nearest",behavior:"smooth"});
+    nx.onclick=()=>{i++;step()};
+  };
+  const end=()=>{
+    const n=i,pct=n?ok/n:0,xp=ok*5+(pct>=.8?10:0);
+    const extra=o.done(ok,n,pct)||"";
+    if(n){S.hist.unshift({t:Date.now(),k:o.k,ok,n,name:o.name});S.hist=S.hist.slice(0,20);addXP(xp)}
+    app.innerHTML=`<section class="band"><div class="qz sum" style="--c:${SEC[o.k].c};--on:${SEC[o.k].on}">
+      <div class="big">${fa(Math.round(pct*100))}٪</div><h2>${pct>=.8?"عالی بود!":pct>=.5?"خوب بود، ادامه بده.":"اشکالی نداره، با تکرار یاد می‌گیری."}</h2>
+      <p class="mut">${fa(ok)} جواب درست از ${fa(n)} · ${fa(xp)} امتیاز گرفتی</p>${bad?`<p>${fa(bad)} سؤالی که اشتباه زدی در «بانک اشتباه‌ها» ذخیره شد و در جلسه‌های بعد دوباره پرسیده می‌شود.</p>`:""}${extra}
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="again">دوباره</button><button class="btn alt" id="back">بازگشت</button></div></div></section>`;
+    $("#again").onclick=()=>o.again();$("#back").onclick=()=>o.exit();
+  };
+  step();
+}
+const adapt=k=>{const l=S.sec[k],h=S.hist.filter(x=>x.k===k).slice(0,2),pct=h.length?h.reduce((a,x)=>a+x.ok/x.n,0)/h.length:0;
+  if(prog(k)>=.67&&pct>=.8&&l<4)return `<div class="adapt">به نظر برای سطح <b class="en">${LV[l+1]}</b> آماده‌ای. <button class="btn" style="margin-top:8px" data-a="setlv" data-k="${k}" data-v="${l+1}">برو به ${LV[l+1]}</button></div>`;
+  if(h.length===2&&pct<.4&&l>0)return `<div class="adapt">این سطح کمی سخت است. می‌خواهی مدتی با <b class="en">${LV[l-1]}</b> تمرین کنی؟ <button class="btn alt" style="margin-top:8px" data-a="setlv" data-k="${k}" data-v="${l-1}">برو به ${LV[l-1]}</button></div>`;
+  return ""};
+
+/* ---------- item builders ---------- */
+const blankEx=w=>esc(w[2]).replace(new RegExp("\\b"+esc(w[0]).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i"),"<u></u>");
+const others=(w,l,n)=>{let a=shuf(words(l).filter(x=>x!==w&&x[1]!==w[1]));if(a.length<n)a=a.concat(shuf(words(S.sec.voc).filter(x=>x[0]!==w[0])));return a.slice(0,n)};
+const wordWhy=w=>`<p><b class="en">${esc(w[0])}</b> = ${esc(w[1])}</p><p class="en" style="display:flex;gap:6px;align-items:center;justify-content:flex-end">${esc(w[2])} <button class="mini" data-a="say" data-v="${esc(w[2])}" aria-label="پخش">${SPK}</button></p>`;
+const vocItem=(w,l,t)=>{const it=vocItem0(w,l,t);it.tr=w[2];return it};
+const vocItem0=(w,l,t)=>{const o=others(w,l,3);
+  if(t===0)return{k:"mc",lab:"معنی این کلمه چیست؟",q:esc(w[0]),qen:1,say:w[0],auto:1,opts:[w[1],...o.map(x=>x[1])],ans:w[1],why:wordWhy(w)};
+  if(t===1)return{k:"mc",lab:"معادل انگلیسی این کلمه کدام است؟",q:esc(w[1]),opts:[w[0],...o.map(x=>x[0])],oen:1,ans:w[0],why:wordWhy(w)};
+  if(t===2)return{k:"mc",lab:"جای خالی را پر کن",q:blankEx(w),qen:1,opts:[w[0],...o.map(x=>x[0])],oen:1,ans:w[0],why:wordWhy(w)};
+  return{k:"mc",lab:"گوش بده: کدام کلمه را شنیدی؟ (بعد معنی‌اش را ببین)",say:w[0],auto:1,opts:[w[0],...o.map(x=>x[0])],oen:1,ans:w[0],why:wordWhy(w)}};
+const graItem=(q)=>({tr:q[0].replace("___",q[1][0]),mis:{k:"gra",t:"q",q},k:"mc",lab:"گزینهٔ درست را انتخاب کن",q:esc(q[0]).replace("___","<u></u>"),qen:1,opts:q[1],oen:1,ans:q[1][0],why:`<p class="en"><b>${esc(q[0].replace("___",q[1][0]))}</b></p><p>${esc(q[2])}</p>`});
+const mkey=d=>d.t+"|"+(d.s||d.q[0]);
+const track=(d,good)=>{S.mis=S.mis||[];const key=mkey(d),x=S.mis.findIndex(m=>m.key===key);
+  if(!good){if(x<0)S.mis.unshift(Object.assign({},d,{key,c:0}));else S.mis[x].c=0}
+  else if(x>=0){S.mis[x].c=(S.mis[x].c||0)+1;if(S.mis[x].c>=2)S.mis.splice(x,1)}
+  S.mis=S.mis.slice(0,80);save()};
+const talkItem=t=>({tr:t[0]+"\n"+t[1][0],k:"mc",lab:"بهترین جواب را انتخاب کن",q:esc(t[0]),qen:1,say:t[0],auto:1,opts:t[1],oen:1,ans:t[1][0],why:`<p>${esc(t[2])}</p>`,mis:{k:"tal",t:"turn",q:t}});
+const misItem=m=>{let it;
+  if(m.t==="q")it=graItem(m.q);
+  else if(m.t==="ord")it={k:"ord",tr:m.s,lab:"کلمه‌ها را به ترتیب درست بچین",target:m.s,why:"",mis:{k:"gra",t:"ord",s:m.s}};
+  else if(m.t==="turn")it=talkItem(m.q);
+  else if(m.t==="dict")it={k:"dict",tr:m.s,lab:"گوش بده و دقیقاً همان را بنویس",say:m.s,auto:1,mis:{k:"lis",t:"dict",s:m.s}};
+  else if(m.t==="pas")it={k:"mc",tr:m.q[0]+"\n"+m.q[1],lab:"متن را گوش بده و جواب بده",say:m.p,q:esc(m.q[0]),qen:1,opts:m.q.slice(1),oen:1,ans:m.q[1],mis:{k:"lis",t:"pas",p:m.p,q:m.q}};
+  else{const w=m.w;it=vocItem(w,S.sec.voc,pick([0,1,2]));it.mis={k:"voc",t:"w",w,s:w[0]}}
+  it.lab="تکرار اشتباه قبلی · "+it.lab;return it};
+const lisItem=(s,l)=>({tr:s,k:"mc",lab:"گوش بده: کدام جمله را شنیدی؟",say:s,auto:1,opts:[s,...shuf(L[l].d.filter(x=>x!==s)).slice(0,2)],oen:1,ans:s});
+
+/* ---------- speaking + daily plan ---------- */
+const lcs=(target,user)=>{const t=norm(target),u=norm(user),dp=Array.from({length:t.length+1},()=>new Array(u.length+1).fill(0));
+  for(let a=t.length-1;a>=0;a--)for(let b=u.length-1;b>=0;b--)dp[a][b]=t[a]===u[b]?dp[a+1][b+1]+1:Math.max(dp[a+1][b],dp[a][b+1]);
+  const m=t.map(()=>0);let a=0,b=0;while(a<t.length&&b<u.length){if(t[a]===u[b]){m[a]=1;a++;b++}else if(dp[a+1][b]>=dp[a][b+1])a++;else b++}
+  return{score:dp[0][0]/Math.max(t.length,u.length,1),m}};
+const diffHtml=(target,m)=>{let n=0;return target.split(/\s+/).map(w=>{const k=norm(w).length;const ok=k?m[n]:1;n+=k;return `<span class="${ok?"":"m"}">${esc(w)}</span>`}).join(" ")};
+const sayBtn=t=>`<button class="mini" data-a="say" data-v="${esc(t)}" aria-label="پخش">${SPK}</button>`;
+const MICB=MIC.replace("<svg","<svg style='width:22px;height:22px;fill:currentColor'");
+const micBind=()=>{const m=$("#mic");if(!m||!dict)return;m.onclick=()=>{if(m.classList.contains("on"))dict.stop().catch(()=>{});else dict.start().catch(e=>{const er=$("#err");if(er)er.textContent=e&&e.code==="not_granted"?"اجازهٔ میکروفون داده نشد؛ بلند بگو و بعد تایپ کن.":"میکروفون شروع نشد، دوباره بزن."})}};
+const spkShadow=w=>({k:"spk",lab:"گوش بده و بلند تکرار کن، با همان آهنگ (Shadowing)",show:w[2],say:w[2],auto:1,tr:w[2],mis:{k:"voc",t:"w",w,s:w[0]},
+  judge:async u=>{const r=lcs(w[2],u),g=r.score>=.75;return{good:g,why:`<p class="en diff" style="font-size:19px">${diffHtml(w[2],r.m)} ${sayBtn(w[2])}</p><p class="mut">دقت: ${fa(Math.round(r.score*100))}٪${g?"":" · کلمه‌های خط‌دار جا افتادند. یک بار دیگر همراه صدا بلند بگو."}</p>`}}});
+const spkRecall=w=>({k:"spk",lab:"این جمله را از حفظ به انگلیسی بگو",fa:"در حال آماده‌سازی…",hint:w[0],tr:w[2],mis:{k:"voc",t:"w",w,s:w[0]},
+  prep:()=>{trans(w[2]).then(t=>{const e=$("#faq");if(e)e.textContent=t||w[1]}).catch(()=>{const e=$("#faq");if(e)e.textContent=w[1]})},
+  judge:async u=>{const r=lcs(w[2],u);let g=r.score>=.6,extra="";
+    if(!g&&sample){try{const j=await gen(`${CTX} Target sentence: "${w[2]}". The learner tried to say it in English from a Persian prompt and said: "${u}". Reply ONLY with JSON {"ok":true or false (true if it means the same and is correct English, small differences are fine),"fa":"one short sentence of feedback in Persian about the main mistake, or praise"}`);if(j&&j.ok===true)g=true;if(j&&j.fa)extra=`<p>${esc(String(j.fa).slice(0,240))}</p>`}catch(e){}}
+    return{good:g,why:`<p>جملهٔ اصلی:</p><p class="en" style="font-size:19px"><b>${esc(w[2])}</b> ${sayBtn(w[2])}</p><p class="en diff mut">${diffHtml(w[2],r.m)}</p>${extra}`}}});
+const spkMake=w=>({k:"spk",lab:"با این عبارت یک جمله دربارهٔ کار خودت بلند بگو",show:w[0],hint2:w[1],tr:w[2],mis:{k:"voc",t:"w",w,s:w[0]},
+  judge:async(u,it)=>{const nu=norm(u).join(" "),has=nu.includes(norm(w[0]).join(" "));let g=has&&norm(u).length>=4,why="";
+    if(sample){try{const j=await gen(`${CTX} The learner (CEFR ${LV[S.sec.voc]}) said this sentence to practise the phrase "${w[0]}": "${u}". Reply ONLY with JSON {"ok":true or false (true if the phrase or a form of it is used correctly and the sentence is understandable),"corrected":"a natural, correct version of their sentence","fa":"one short sentence of feedback in Persian"}`);
+      if(j&&typeof j.ok==="boolean"){g=j.ok;const c=String(j.corrected||"").slice(0,240);if(c){it.tr=c;why=`<p>نسخهٔ طبیعی:</p><p class="en" style="font-size:19px"><b>${esc(c)}</b> ${sayBtn(c)}</p>`}if(j.fa)why+=`<p>${esc(String(j.fa).slice(0,240))}</p>`}}catch(e){}}
+    if(!why)why=`<p>${has?"":"عبارت را در جمله‌ات نگفتی. "}یک مثال:</p><p class="en"><b>${esc(w[2])}</b> ${sayBtn(w[2])}</p>`;
+    return{good:g,why}}});
+const QGEN=["What are you working on today?","Can you give me a quick update on your testing?","Did you find any problems in this ticket?","Is the task ready for deployment?","What do you need from the developers?","How did the test on staging2 go?","What should we do about this bug?","Can we release this afternoon?"];
+const spkUse=w=>{const hit=(typeof kbSearch==="function"?kbSearch(w[0]+" "+w[2],3):[]).find(e=>e.o);const q=hit?hit.o:QGEN[Math.floor(Math.random()*QGEN.length)];
+  return {k:"spk",lab:"در یک موقعیت واقعی جواب بده و این عبارت را به کار ببر",show:q,say:q,auto:1,hint2:`در جوابت از «${w[0]}» (${w[1]}) استفاده کن`,tr:q,mis:{k:"voc",t:"w",w,s:w[0]},
+  judge:async(u,it)=>{const nu=norm(u).join(" "),has=nu.includes(norm(w[0]).join(" "));let g=has&&norm(u).length>=4,why="";
+    if(sample){try{const j=await gen(`${CTX} A colleague asked the learner (CEFR ${LV[S.sec.voc]}): "${q}". The learner answered, trying to use the phrase "${w[0]}": "${u}". Reply ONLY with JSON {"ok":true or false (true if the answer fits the question, uses the phrase or a form of it correctly, and is understandable),"corrected":"a natural, correct answer that uses the phrase, close to what the learner meant","fa":"one short sentence of feedback in Persian"}`);
+      if(j&&typeof j.ok==="boolean"){g=j.ok;const c=String(j.corrected||"").slice(0,240);if(c){it.tr=c;why=`<p>جواب طبیعی:</p><p class="en" style="font-size:19px"><b>${esc(c)}</b> ${sayBtn(c)}</p>`}if(j.fa)why+=`<p>${esc(String(j.fa).slice(0,240))}</p>`}}catch(e){}}
+    if(!why)why=`<p>${has?"":"عبارت را در جوابت نگفتی. "}یک مثال:</p><p class="en"><b>${esc(w[2])}</b> ${sayBtn(w[2])}</p>`;
+    return{good:g,why}}}};
+const OFFS=[0,1,2,4,7,11,16,23,30];
+const pending=s=>OFFS.filter(o=>o<=today()-s.st&&!(s.done||[]).includes(o));
+const ensureSet=()=>{S.sets=S.sets||[];const t=today(),last=S.sets[S.sets.length-1];
+  if(last&&t-last.st<3){if(last.w.length>5){last.w=last.w.slice(0,5);save()}return last}
+  const used=new Set(S.sets.flatMap(s=>s.w.map(w=>w[0].toLowerCase())));
+  const pool=[];const add=w=>{if(pool.length<5&&!used.has(w[0].toLowerCase())&&!pool.some(p=>p[0].toLowerCase()===w[0].toLowerCase()))pool.push(w)};
+  shuf(words(5)).slice(0,8).forEach(w=>{if(pool.length<4)add(w)});
+  const lv=S.sec.voc;[lv,Math.min(4,lv+1),Math.max(0,lv-1),Math.min(4,lv+2)].forEach(l=>shuf(words(l)).forEach(add));
+  if(!pool.length)return last||null;
+  const s={id:"s"+t,st:t,n:(last?last.n||S.sets.length:0)+1,w:pool,done:[]};S.sets.push(s);S.sets=S.sets.slice(-15);save();return s};
+const mkItem=(tp,w)=>{let it;
+  if(tp==="shadow")return spkShadow(w);
+  if(tp==="recall")return sample?spkRecall(w):mkItem("m1",w);
+  if(tp==="make")return spkMake(w);
+  if(tp==="use")return spkUse(w);
+  it=vocItem(w,S.sec.voc,+tp[1]);it.mis={k:"voc",t:"w",w,s:w[0]};return it};
+const buildToday=()=>{ensureSet();const t=today(),main=[],rev=[];
+  (S.sets||[]).filter(s=>pending(s).length).forEach(s=>{const d=t-s.st;
+    if(d<=2){const plan=d===0?["m0","shadow","m2","make"]:d===1?["m2","recall","use","shadow"]:["m1","recall","use","make"];plan.forEach(tp=>shuf(s.w).forEach(w=>main.push(mkItem(tp,w))))}
+    else shuf(s.w).forEach((w,n)=>rev.push(mkItem(["m2","recall","use","shadow"][n%4],w)))});
+  return main.concat(shuf(rev).slice(0,12),(S.mis||[]).filter(m=>m.k!=="voc").slice(0,3).map(misItem))};
+const whenTxt=n=>n===1?"فردا":fa(n)+" روز دیگر";
+V.today=()=>{const items=buildToday();if(!items.length)return go("home");const t=today();const act=(S.sets||[]).filter(s=>pending(s).length);
+  quiz({k:"voc",noRep:true,name:"تمرین امروز",total:()=>items.length,next:i=>items[i]||null,
+    done:(ok,n)=>{if(n<items.length)return "";act.forEach(s=>{s.done=[...new Set([...(s.done||[]),...pending(s)])]});save();
+      const cs=S.sets[S.sets.length-1],d=t-cs.st,nx=OFFS.find(o=>o>d);
+      return `<div class="adapt" style="text-align:start"><p>سری ${fa(cs.n||1)}: ${nx!=null?"دوباره "+whenTxt(nx-d)+" می‌آید، و بعد پراکنده تا روز ۳۰ مرور می‌شود.":"این سری کامل شد."}</p>${d>=2?"<p>از فردا یک سری عبارت تازه شروع می‌شود.</p>":""}</div>`},
+    again:()=>go("voc"),exit:()=>go("home")})};
+const todayCard=()=>{const s=ensureSet();if(!s)return "";const t=today(),d=t-s.st,items=buildToday().length,act=(S.sets||[]).filter(x=>pending(x).length),revN=act.filter(x=>t-x.st>2).length;
+  const dots=OFFS.map(o=>`<span class="dot ${(s.done||[]).includes(o)?"dn":o===d?"nw":o<d?"ms":""}" title="روز ${fa(o+1)}">${fa(o+1)}</span>`).join("");
+  return `<div class="todayc"><div class="tcl"><h2>تمرین امروز</h2>
+    <p>${d<=2?`سری ${fa(s.n||1)} · روز ${fa(d+1)} از ۳ روز تمرین فشرده`:`سری ${fa(s.n||1)} در مرحلهٔ مرور است`}${revN?` · ${fa(revN)} سری قبلی برای مرور`:""}</p>
+    <div class="ph">${s.w.map(w=>`<button class="pill en" data-a="say" data-v="${esc(w[0])}">${esc(w[0])}</button>`).join("")}</div>
+    <div class="tl" aria-label="برنامهٔ مرور ۳۰ روزه">${dots}</div><p class="mut" style="font-size:14px">هر عدد یک روزِ تمرینِ این سری است: سه روز پشت سر هم، بعد مرور پراکنده تا روز ۳۰.</p></div>
+    <div class="tcr">${items?`<button class="btn big1" data-a="go" data-v="today">شروع تمرین امروز</button><span class="mut">${fa(items)} تمرین · حدود ${fa(Math.max(5,Math.round(items*.5)))} دقیقه</span>`:`<p><b>تمرین امروز تمام شد.</b></p><p class="mut">${d<2?"فردا روز "+fa(d+2)+" همین سری است.":"فردا سری تازه شروع می‌شود."}</p><button class="btn alt" data-a="go" data-v="voc">تمرین آزاد واژگان</button>`}</div></div>`};
+const VOICES=[["rounded","آرام"],["buttery","گرم"],["airy","روشن"],["glassy","شفاف"]];
+const voiceCard=()=>`<div><h2>صدا و سرعت</h2>${tts?`<div class="chips" style="margin-bottom:8px">${VOICES.map(v=>`<button class="chip" style="font-family:Vazirmatn" aria-pressed="${(S.voice||"rounded")===v[0]}" data-a="voice" data-v="${v[0]}">${v[1]}</button>`).join("")}</div>`:`<p class="mut">صدای مرورگر استفاده می‌شود.</p>`}
+  <div class="chips">${[[.8,"آهسته"],[.9,"معمولی"],[1,"طبیعی"]].map(r=>`<button class="chip" style="font-family:Vazirmatn" aria-pressed="${(S.rate||.9)===r[0]}" data-a="rate" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>`;
+
+const KB=[];
+/* ---------- work knowledge base (RAG) ---------- */
+const STOP=new Set("the and for you your are was were this that with have has had but not can could would should will what when then than they them there here from into our out all any about just very more some also its it's i'm i'll don't".split(" "));
+const tok=s=>String(s||"").toLowerCase().replace(/[^a-z0-9' -]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+const kbAll=()=>KB.concat(S.kb||[]);
+const kbSearch=(q,n=3)=>{const all=kbAll(),qt=[...new Set(tok(q))];if(!qt.length)return [];
+  const df={};all.forEach(e=>{new Set(tok(e.k+" "+e.en)).forEach(w=>{df[w]=(df[w]||0)+1})});
+  return all.map(e=>{const kt=tok(e.k+" "+e.t),et=tok(e.en);let s=0;qt.forEach(w=>{const idf=Math.log(1+all.length/((df[w]||0)+.5));s+=idf*(3*kt.filter(x=>x===w).length+et.filter(x=>x===w).length)});return [s,e]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1])};
+const kbCtx=(q,n=2)=>{let hits=kbSearch(q,n);const all=kbAll();if(hits.length<n){const r=all[Math.floor(Math.random()*all.length)];if(r&&!hits.includes(r))hits.push(r)}
+  return hits.length?"\n\nReal situations from the learner's own work (their meetings with their manager and their Slack). Reuse their topics, phrases and style where it fits, but never copy names, numbers or private details:\n"+hits.map(e=>"- "+e.en.replace(/\n/g," ")).join("\n"):""};
+const kbChat=e=>chat({id:"kb:"+e.id,kb:1,t:e.t,en:e.s||("Talk with the learner about this real work situation and keep it practical: "+e.en.slice(0,400)),turns:[[e.o||"Hi! Do you have a minute to talk about this?"]]});
+const kbSplit=txt=>{const parts=[];String(txt).split(/\n\s*\n/).map(p=>p.trim()).filter(p=>/[a-z]/i.test(p)).forEach(p=>{while(p.length>700){const c=p.lastIndexOf(". ",650);const k=c>200?c+1:650;parts.push(p.slice(0,k).trim());p=p.slice(k).trim()}if(p.length>20)parts.push(p)});return parts};
+V.kb=q=>{q=q||"";const list=q?kbSearch(q,12):kbAll();
+  app.innerHTML=`<section class="band shead" style="--c:#16171d;--on:#fff"><div class="wrap"><button class="ghost" data-a="go" data-v="home">→ صفحهٔ اصلی</button><h1>پایگاه دانش کار من</h1><p>موقعیت‌های واقعی از جلسه با مدیر، اسلک و تسک‌های QA. هر کدام را بشنو، بخوان و درباره‌اش با Claude مکالمه کن. مکالمه و تمرین‌های تازهٔ Claude هم از همین‌ها استفاده می‌کنند.</p></div></section>
+  <section class="band"><div class="wrap lesson">
+   <div class="comp"><input id="kq" class="en" style="flex:1;font:inherit;padding:12px;border-radius:12px;border:2px solid #16171d" placeholder="Search: blocker, deployment, hours…" value="${esc(q)}"><button class="btn" id="kgo">جستجو</button></div>
+   <p class="mut">${fa(list.length)} مورد${q?" برای «"+esc(q)+"»":""}</p>
+   <div class="list" id="kl">${list.map(e=>`<div class="item" style="cursor:default"><b style="font-size:18px">${esc(e.t)}</b><p class="en" style="white-space:pre-line;text-align:left;margin:6px 0">${esc(e.en)}</p><span class="row" style="gap:8px"><button class="mini" data-ks="${esc(e.id)}" aria-label="پخش">${SPK}</button>${sample?`<button class="btn alt" data-kc="${esc(e.id)}">مکالمه دربارهٔ این</button>`:""}${e.u?`<button class="ghost" data-kd="${esc(e.id)}">حذف</button>`:""}</span></div>`).join("")}</div>
+   <h2 style="margin-top:26px">اضافه کردن متن تازه</h2><p class="mut">پیام‌های اسلک، یادداشت جلسه یا متن تیکت را اینجا بچسبان. اسم آدم‌ها و اطلاعات شخصی را قبلش پاک کن.</p>
+   <textarea id="kt" rows="5" class="en" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid #16171d" placeholder="Paste English text from Slack, a meeting or a ticket…"></textarea>
+   <div class="row"><button class="btn" id="kadd">اضافه به پایگاه دانش</button><span class="mut" id="km"></span></div>
+  </div></section>`;
+  const find=id=>kbAll().find(e=>e.id===id);
+  $("#kgo").onclick=()=>V.kb($("#kq").value.trim());$("#kq").onkeydown=e=>{if(e.key==="Enter")V.kb($("#kq").value.trim())};
+  app.querySelectorAll("[data-ks]").forEach(b=>b.onclick=()=>{const e=find(b.dataset.ks);if(e)say(e.en.replace(/^(Manager|Developer|You can say):\s*/gm,""),"chat")});
+  app.querySelectorAll("[data-kc]").forEach(b=>b.onclick=()=>{const e=find(b.dataset.kc);if(e)kbChat(e)});
+  app.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{S.kb=(S.kb||[]).filter(e=>e.id!==b.dataset.kd);save();V.kb(q)});
+  $("#kadd").onclick=()=>{const parts=kbSplit($("#kt").value);if(!parts.length){$("#km").textContent="متن انگلیسی پیدا نشد.";return}
+    S.kb=S.kb||[];parts.forEach((p,i)=>S.kb.push({id:"u"+Date.now().toString(36)+i,u:1,t:p.replace(/\s+/g," ").slice(0,48)+(p.length>48?"…":""),k:tok(p).slice(0,25).join(" "),en:p}));
+    S.kb=S.kb.slice(-200);save();V.kb();$("#km")&&($("#km").textContent=fa(parts.length)+" بخش اضافه شد.")};
+};
+
+/* ---------- views ---------- */
+V.home=()=>{
+  if(S.level==null)return V.place();
+  const ks=Object.keys(SEC),rec=ks.slice().sort((a,b)=>prog(a)-prog(b))[0];
+  const r=30,c=2*Math.PI*r,dx=S.day===today()?S.dxp:0,dp=Math.min(1,dx/30),h=new Date().getHours();
+  const hello=h<12?"صبح بخیر":h<18?"روز بخیر":"عصر بخیر";
+  app.innerHTML=`<section class="band"><div class="wrap">
+    <div class="hi"><div><h1>${hello}، <em>بیا تمرین کنیم</em></h1><p class="mut">سطح <b class="en">${LV[overall()]}</b> · ${LVFA[overall()]}${S.streak?" · "+fa(S.streak)+" روز پشت سر هم":""}</p></div>
+      <div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="${r}" fill="none" stroke="var(--card2)" stroke-width="8"/><circle cx="37" cy="37" r="${r}" fill="none" stroke="var(--pri)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*dp} ${c}"/></svg><b>${fa(dx)}/${fa(30)}<small>امتیاز امروز</small></b></div></div>
+    <button class="coachc" data-a="go" data-v="coach"><span class="av">S</span><span><b>با سارا حرف بزن</b><small>مثل یک آدم واقعی گفتگو کن؛ غلط‌های گرامری و کلمه‌ای‌ات را جدا می‌گوید.</small></span><span class="go2">شروع</span></button>
+    <div class="stat3"><div><b>${fa(S.xp||0)}</b><span>امتیاز کل</span></div><div><b>${fa(S.streak||0)}</b><span>روز پشت سر هم</span></div><div><b>${fa(Object.keys(S.words||{}).length)}</b><span>عبارت تمرین‌شده</span></div></div>
+    ${todayCard()}
+    <div class="secs">${ks.map(k=>{const s=SEC[k],p=prog(k);return `<button class="sec" style="--c:${s.c}" data-a="go" data-v="${k}">
+      ${k===rec?'<span class="rec">پیشنهاد</span>':""}<span class="ic">${ico(k)}</span><div><h3>${s.n}</h3><span class="en">${s.en}</span></div>
+      <div class="bar"><i style="width:${Math.max(3,p*100)}%"></i></div><div class="ft"><span>سطح <b class="en">${LV[S.sec[k]]}</b></span><span class="en">${Math.round(p*100)}%</span></div></button>`}).join("")}</div>
+    <div class="qa">
+      <button data-a="go" data-v="kb" style="--c:var(--pri)"><span class="ic">${ico("kb")}</span><span>پایگاه دانش کار من<small>${fa(KB.length+(S.kb||[]).length)} موقعیت واقعی</small></span></button>
+      ${(S.mis||[]).length?`<button data-a="go" data-v="review" style="--c:var(--voc)"><span class="ic">${ico("mis")}</span><span>تکرار اشتباه‌ها<small>${fa(S.mis.length)} مورد</small></span></button>`:""}
+      <button data-a="go" data-v="settings" style="--c:var(--gra)"><span class="ic">${ico("tgt")}</span><span>تنظیمات<small>${apiKey()?"کلید API وارد شده":"کلید API برای سارا"}</small></span></button>
+      <button data-a="go" data-v="place" style="--c:var(--lis)"><span class="ic">${ico("tgt")}</span><span>تعیین سطح دوباره<small>۱۲ سؤال کوتاه</small></span></button>
+    </div>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap top" style="align-items:start">
+    <div class="card"><h2>تمرین‌های اخیر</h2><div class="hist">${S.hist.length?S.hist.slice(0,6).map(h=>`<div><span>${SEC[h.k].n}${h.name?" · "+esc(h.name):""}</span><span class="mut">${fa(h.ok)} از ${fa(h.n)} · ${new Date(h.t).toLocaleDateString("fa-IR")}</span></div>`).join(""):'<p class="mut">هنوز تمرینی انجام نداده‌ای. از «تمرین امروز» شروع کن.</p>'}</div></div>
+    <div class="card">${voiceCard()}</div></div></section>`;
+};
+V.coach=()=>{if(!sample){app.innerHTML=`<section class="band"><div class="wrap lesson card"><h2>سارا هنوز فعال نیست</h2><p class="mut">برای حرف زدن با سارا، کلید API را در «تنظیمات» وارد کن.</p><button class="btn" data-a="go" data-v="settings">رفتن به تنظیمات</button></div></section>`;return}
+  const h=new Date().getHours(),all=kbAll(),e=all[Math.floor(Math.random()*all.length)];const hi=h<12?"Good morning! I'm Sara.":h<18?"Hi! I'm Sara.":"Hey! I'm Sara.";
+  chat({id:"coach",coach:1,t:"گفتگو با سارا",en:e?("Sara is a colleague in the learner's team. Start from this real situation, playing the other person in it: "+(e.s||e.t)):"Free conversation about the learner's work day.",turns:[[e&&e.o?hi+" "+e.o:hi+" How's your day going?"]]})};
+V.settings=()=>{const k=apiKey(),m=apiModel();
+  app.innerHTML=`<section class="band"><div class="wrap lesson"><button class="ghost" data-a="go" data-v="home">→ صفحهٔ اصلی</button><h1>تنظیمات</h1>
+  <div class="card"><h2>کلید API برای سارا و تمرین‌های هوشمند</h2><p class="mut">کلید فقط روی همین دستگاه ذخیره می‌شود و مستقیم به Anthropic فرستاده می‌شود. هر پیام از اعتبار حساب Console شما کم می‌کند.</p>
+  <input id="ak" type="password" class="tx" placeholder="sk-ant-..." value="${k?"••••••••"+esc(k.slice(-4)):""}" autocomplete="off">
+  <p class="mut" style="margin-top:12px">مدل</p><div class="chips" id="am">${[["claude-haiku-5-5","Haiku 5.5 (ارزان و سریع)"],["claude-sonnet-5-6","Sonnet 5.6"],["claude-opus-5-6","Opus 5.6 (بهترین، گران‌تر)"]].map(([v,n])=>`<button class="chip" data-m="${v}" aria-pressed="${v===m}">${n}</button>`).join("")}</div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="asv">ذخیره</button>${k?'<button class="btn alt" id="adl">حذف کلید</button>':""}<span class="mut" id="amsg"></span></div></div>
+  <div class="card" style="margin-top:14px">${voiceCard()}</div></div></section>`;
+  app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{try{localStorage.setItem(AMOD,b.dataset.m)}catch(e){}V.settings()});
+  $("#asv").onclick=()=>{const v=$("#ak").value.trim();if(v&&!v.startsWith("••")){if(!v.startsWith("sk-ant-")){$("#amsg").textContent="این شبیه کلید Anthropic نیست.";return}try{localStorage.setItem(AKEY,v)}catch(e){}}_cl=null;sample=mkSample();$("#amsg").textContent=sample?"ذخیره شد. حالا سارا فعال است.":"کلیدی وارد نشده."};
+  if($("#adl"))$("#adl").onclick=()=>{try{localStorage.removeItem(AKEY)}catch(e){}_cl=null;sample=null;V.settings()}};
+V.review=()=>{const list=shuf(S.mis||[]).slice(0,10);if(!list.length)return go("home");
+  quiz({k:"voc",name:"تکرار اشتباه‌ها",noRep:true,total:()=>list.length,next:i=>list[i]?misItem(list[i]):null,done:()=>"",again:()=>go("review"),exit:()=>go("home")})};
+
+V.place=()=>{
+  app.innerHTML=`<section class="band"><div class="wrap lesson">
+    <h1>اول ببینیم سطحت کجاست</h1>
+    <p>یک آزمون کوتاه ۱۲ سؤالی: واژگان، گرامر و شنیداری. سؤال‌ها با جواب‌هایت سخت‌تر یا آسان‌تر می‌شوند. اگر جوابی را نمی‌دانی، حدس بزن؛ اشکالی ندارد.</p>
+    <h2 style="margin-top:20px">هدفت از یادگیری چیست؟</h2>
+    <div class="chips" id="goals">${GOALS.map(g=>`<button class="chip" style="font-family:Vazirmatn" aria-pressed="${S.goal===g[0]}" data-g="${g[0]}">${g[1]}</button>`).join("")}</div>
+    <div class="row" style="margin-top:22px"><button class="btn" style="--c:var(--gra);--on:#fff" id="start">شروع آزمون</button></div>
+    <h2 style="margin-top:30px">سطحت را می‌دانی؟</h2><p class="mut">می‌توانی آزمون را رد کنی و مستقیم سطح را انتخاب کنی.</p>
+    <div class="chips">${LV.map((x,n)=>`<button class="chip" data-a="pick" data-v="${n}">${x}</button>`).join("")}</div>
+  </div></section>`;
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.goal=b.dataset.g;save();document.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("#start").onclick=placement;
+};
+const setAll=l=>{S.level=l;S.sec={voc:l,gra:l,tal:l,lis:l};save()};
+function placement(){
+  let lv=1;const trail=[];const usedW=new Set();
+  quiz({k:"gra",name:"تعیین سطح",noRep:true,total:()=>12,
+    next:(i,last)=>{if(i>0)lv=last?Math.min(4,lv+1):Math.max(0,lv-1);if(i>=12)return null;trail.push(lv);
+      const t=i%3;let it;
+      if(t===0){const w=pick(W[lv].filter(x=>!usedW.has(x[0])));usedW.add(w[0]);it=vocItem(w,lv,pick([0,2]))}
+      else if(t===1){const g=pick(G.filter(x=>x.lv===lv));it=graItem(pick(g.q))}
+      else it=lisItem(pick(L[lv].d),lv);
+      it.why="";it.lab="تعیین سطح · "+it.lab;return it},
+    done:(ok,n)=>{if(n<12)return "";const last6=trail.slice(-6).concat([lv]),est=Math.round(last6.reduce((a,b)=>a+b,0)/last6.length);setAll(est);
+      return `<div class="adapt"><h2>سطح تو: <span class="en">${LV[est]}</span> (${LVFA[est]})</h2><p>همهٔ بخش‌ها از این سطح شروع می‌شوند. هر وقت خواستی می‌توانی در هر بخش سطح را عوض کنی.</p><button class="btn" data-a="go" data-v="home">برو به صفحهٔ اصلی</button></div>`},
+    again:placement,exit:()=>go("home")});
+}
+
+const head=(k,sub)=>`<section class="band shead" style="--c:${SEC[k].c};--on:${SEC[k].on}"><div class="wrap">
+  <button class="ghost" data-a="go" data-v="home">→ صفحهٔ اصلی</button>
+  <h1>${SEC[k].n} <span class="en" style="font-size:.6em;opacity:.8">${SEC[k].en}</span></h1><p>${sub}</p>
+  <div class="chips">${LV.map((x,n)=>`<button class="chip" aria-pressed="${S.sec[k]===n}" data-a="setlv" data-k="${k}" data-v="${n}">${x}</button>`).join("")}</div></div></section>`;
+
+V.voc=()=>{const l=vl(),t=today(),wk=l===5;
+  const ws=words(l),due=ws.filter(w=>{const s=S.words[w[0]];return !s||s.d<=t}).length;
+  app.innerHTML=head("voc",`هر جلسه ۵ کلمه، و <b>هر کلمه سه بار</b> با سه شکل مختلف پرسیده می‌شود (معنی، جای خالی، شنیداری). اگر غلط بزنی، آن کلمه یک بار دیگر هم می‌آید. کلمه‌ای که در دو جلسهٔ جدا هر سه بار را درست جواب بدهی «یاد گرفته‌شده» می‌شود و کمتر تکرار می‌شود.`)+
+  `<section class="band" style="--c:var(--voc);--on:#fff"><div class="wrap">
+    <div class="chips" style="margin-bottom:16px"><button class="chip" style="font-family:Vazirmatn" aria-pressed="${!wk}" data-a="deck" data-v="lvl">کلمات سطح ${LV[S.sec.voc]}</button><button class="chip" style="font-family:Vazirmatn" aria-pressed="${wk}" data-a="deck" data-v="work">کلمات کار من (${fa(words(5).length)})</button></div>
+    ${wk?`<p>این‌ها کلمه‌های تسک‌ها و کار خودت هستند. هر کاری که در این پروژه با Claude انجام بدهی، کلمه‌های مفیدش اینجا اضافه می‌شود. خودت هم می‌توانی هر متنی (تیکت، ایمیل، پیام مدیرت) را پایین بچسبانی.</p>`:""}
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><div><b>${fa(ws.filter(w=>(S.words[w[0]]?.b||0)>=2).length)}</b> از ${fa(ws.length)} کلمه یاد گرفته شده · ${fa(due)} کلمه برای مرور یا یادگیری آماده است</div><button class="btn" id="go" ${ws.length?"":"disabled"}>شروع جلسه (۵ کلمه × ۳)</button></div>
+    <div class="scroll"><table class="words"><tbody>${ws.map(w=>{const b=S.words[w[0]]?.b||0;return `<tr data-a="say" data-v="${esc(w[0])}"><td class="en" style="font-weight:700;font-size:18px">${esc(w[0])}</td><td>${esc(w[1])}</td><td class="dots" title="میزان تسلط">${"●".repeat(Math.min(b,4))}${"○".repeat(4-Math.min(b,4))}</td></tr>`}).join("")}</tbody></table></div>
+    <p class="mut" style="margin-top:8px">روی هر کلمه بزن تا تلفظش را بشنوی.</p>
+    ${!ws.length?'<p class="mut">هنوز کلمه‌ای اینجا نیست.</p>':""}
+    ${wk?(sample?`<h2 style="margin-top:22px">متن کاری‌ات را بچسبان</h2><textarea id="src" rows="5" placeholder="Paste a ticket, email or message from work…"></textarea>${genBtn("nw","استخراج کلمه‌ها با Claude")}`:""):genBtn("nw","۵ عبارت دوکلمه‌ای تازه از Claude برای سطح "+LV[l])}</div></section>`;
+  $("#go").onclick=vocSession;
+  if($("#nw"))$("#nw").onclick=async()=>{busyBtn("nw",1);
+    try{const have=ws.map(w=>w[0]).join(", ");
+      const src=wk?($("#src").value||"").trim().slice(0,6000):"";if(wk&&src.length<20){busyBtn("nw",0);$("#nwm").textContent="اول یک متن انگلیسی بچسبان.";return}
+      const r=await gen(wk?`A Persian-speaking QA engineer (English level ${LV[S.sec.voc]}) pasted this text from their work. Pick the 5 to 10 most useful two-word English phrases (collocations or phrasal verbs, exactly two words) from it, or build them from its key words, that they probably don't know yet (work terms, phrasal verbs, useful expressions). Skip these, they already know them: ${have}. For each give the word or phrase in base form, a short accurate Persian meaning, and one natural example sentence about software testing or work that contains the word or phrase in exactly that form. Reply ONLY with JSON: {"words":[{"en":"word or phrase","fa":"Persian meaning","ex":"Example sentence."}]}\n\nTEXT:\n${src}`:`${CTX} Create 5 new two-word English work phrases (collocations or phrasal verbs, exactly two words, such as \"run tests\" or \"push back\") that this Persian-speaking learner at CEFR level ${LV[l]} can use when speaking with their manager and developers. Do NOT use any of these words: ${have}. For each give the base form, a short accurate Persian meaning, and one natural example sentence at ${LV[l]} level that contains the word in exactly that form. Reply ONLY with JSON: {"words":[{"en":"word","fa":"Persian meaning","ex":"Example sentence."}]}`);
+      const known=new Set(ws.map(w=>w[0].toLowerCase()));
+      const add=(r&&Array.isArray(r.words)?r.words:[]).filter(w=>w&&typeof w.en==="string"&&typeof w.fa==="string"&&typeof w.ex==="string"&&okW([w.en,w.fa,w.ex])&&!known.has(w.en.trim().toLowerCase())).map(w=>[w.en.trim(),w.fa.trim().slice(0,80),w.ex.trim().slice(0,160)]);
+      if(!add.length)throw 0;
+      S.xw=S.xw||{};S.xw[l]=(S.xw[l]||[]).concat(add);save();go("voc");
+      const b=$("#nwm");if(b)b.textContent=fa(add.length)+" کلمهٔ تازه اضافه شد و در جلسه‌های بعد پرسیده می‌شود."}
+    catch(e){busyBtn("nw",0);$("#nwm").textContent=genErr(e)}};
+};
+function vocSession(){
+  const l=vl(),t=today();
+  const ws=words(l);if(!ws.length)return go("voc");
+  const due=shuf(ws.filter(w=>{const s=S.words[w[0]];return s&&s.b<5&&s.d<=t}));
+  const fresh=shuf(ws.filter(w=>!S.words[w[0]]));
+  const rest=shuf(ws.filter(w=>!due.includes(w)&&!fresh.includes(w))).sort((a,b)=>S.words[a[0]].d-S.words[b[0]].d);
+  const set=[...due.slice(0,3),...fresh,...due.slice(3),...rest].slice(0,5);
+  const tally={};set.forEach(w=>tally[w[0]]={ok:0,n:0,extra:0});
+  const rounds=[[0,1],[2],[3,1]];let q=[];
+  rounds.forEach(r=>{let ws=shuf(set);if(q.length&&ws[0]===q[q.length-1].w&&ws.length>1)ws.push(ws.shift());ws.forEach(w=>q.push({w,t:pick(r)}))});
+  quiz({k:"voc",noRep:true,name:l===5?"کلمات کار من":"۵ کلمه",total:()=>q.length,
+    next:i=>{if(i>=q.length)return null;const e=q[i],it=vocItem(e.w,l,e.t);
+      it.mis={k:"voc",t:"w",w:e.w,s:e.w[0]};it.res=good=>{const s=tally[e.w[0]];s.n++;if(good)s.ok++;else if(s.extra<1){s.extra++;q.push({w:e.w,t:pick([0,2,1])})}};return it},
+    done:()=>{set.forEach(w=>{const s=S.words[w[0]]||{b:0,d:t},y=tally[w[0]];
+        if(y.ok>=3&&y.n===3)s.b=Math.min(5,s.b+1);else if(y.ok<y.n-1)s.b=0;
+        s.d=y.ok<y.n?t:t+[1,2,4,8,16,30][s.b];S.words[w[0]]=s});save();
+      return `<div class="adapt" style="text-align:start">${set.map(w=>{const y=tally[w[0]];return `<div class="row" style="justify-content:space-between"><span><b class="en">${esc(w[0])}</b> · ${esc(w[1])}</span><span class="${y.ok===y.n?"done":"mut"}">${fa(y.ok)} از ${fa(y.n)}</span></div>`}).join("")}</div>`+adapt("voc")},
+    again:vocSession,exit:()=>go("voc")});
+}
+
+V.gra=()=>{const l=S.sec.gra;
+  app.innerHTML=head("gra","هر درس یک توضیح کوتاه فارسی با مثال دارد و بعد تمرین. با ۷۵٪ جواب درست، درس قبول می‌شود.")+
+  `<section class="band" style="--c:var(--gra)"><div class="wrap list">${G.filter(g=>g.lv===l).map(g=>{const s=S.les[g.id];return `<button class="item" data-a="lesson" data-v="${g.id}"><b style="font-size:19px">${esc(g.t)}</b><span class="st ${s>=.75?"done":""}">${s==null?"شروع نشده":s>=.75?"قبول شده · "+fa(Math.round(s*100))+"٪":"بهترین نتیجه "+fa(Math.round(s*100))+"٪، دوباره تلاش کن"}</span></button>`}).join("")}</div></section>`;
+};
+V.lesson=id=>{const g=G.find(x=>x.id===id),X=GX[id];
+  app.innerHTML=`<section class="band shead" style="--c:var(--gra)"><div class="wrap"><button class="ghost" data-a="go" data-v="gra">→ درس‌های گرامر</button><h1>${esc(g.t)}</h1></div></section>
+  <section class="band" style="--c:var(--gra);--on:#fff"><div class="wrap lesson"><p style="font-size:18px">${esc(g.x)}</p>
+  ${X?`<h2 style="margin-top:22px">فرمول</h2><div class="scroll"><table class="words gt"><tbody>${X.f.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td dir="auto">${esc(r[1])}</td><td class="en">${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>
+  <h2 style="margin-top:22px">کِی استفاده می‌کنیم؟</h2><ul class="gl">${X.u.map(t=>`<li dir="auto">${esc(t)}</li>`).join("")}</ul>
+  <h2 style="margin-top:22px">اشتباه‌های رایج</h2><div class="gm">${X.m.map(r=>`<div class="mk"><p><span class="tag n">غلط</span> <s class="en">${esc(r[0])}</s></p><p><span class="tag y">درست</span> <b class="en">${esc(r[1])}</b></p><p class="mut">${esc(r[2])}</p></div>`).join("")}</div>
+  <h2 style="margin-top:22px">کلمه‌های نشانه</h2><p dir="auto">${esc(X.k)}</p>`:""}
+  <h2 style="margin-top:22px">مثال‌ها</h2>
+  <div class="ex">${g.eg.map(e=>`<p><span class="en">${esc(e)}</span><button class="mini" data-a="say" data-v="${esc(e)}" aria-label="پخش">${SPK}</button></p>`).join("")}</div>
+  <button class="btn" id="go">شروع تمرین (${fa(g.q.length+(g.o?1:0))} سؤال)</button>
+  ${genBtn("ng","۵ سؤال تازه از Claude دربارهٔ همین درس")}</div></section>`;
+  const run=()=>{const items=shuf(g.q).map(graItem);if(g.o)items.push({k:"ord",tr:g.o,lab:"کلمه‌ها را به ترتیب درست بچین",target:g.o,why:"",mis:{k:"gra",t:"ord",s:g.o}});
+    quiz({k:"gra",name:g.t,total:()=>items.length,next:i=>items[i]||null,done:(ok,n,p)=>{S.les[g.id]=Math.max(S.les[g.id]||0,p);save();return adapt("gra")},again:run,exit:()=>go("lesson",id)})};
+  $("#go").onclick=run;
+  if($("#ng"))$("#ng").onclick=async()=>{busyBtn("ng",1);
+    try{const r=await gen(`${CTX} Write 5 new multiple-choice grammar exercises for this Persian-speaking English learner at CEFR level ${LV[g.lv]} on this topic: ${g.t}. Explanation of the topic: ${g.x}. Each item is one English sentence with exactly one gap written as ___, three options where only the first is correct and the other two are typical learner mistakes, and a one-sentence explanation in Persian of why the first option is correct. Make them different from: ${g.q.map(q=>q[0]).join(" | ")}. Reply ONLY with JSON: {"q":[{"s":"Sentence with ___ gap.","o":["correct","wrong","wrong"],"fa":"Persian explanation"}]}`);
+      const qs=(r&&Array.isArray(r.q)?r.q:[]).filter(q=>q&&typeof q.s==="string"&&q.s.split("___").length===2&&Array.isArray(q.o)&&q.o.length===3&&q.o.every(x=>typeof x==="string"&&x.trim())&&new Set(q.o).size===3).map(q=>[q.s.slice(0,200),q.o.map(x=>x.slice(0,60)),String(q.fa||"").slice(0,240)]);
+      if(!qs.length)throw 0;busyBtn("ng",0);
+      const run2=()=>quiz({k:"gra",name:g.t+" (تازه)",total:()=>qs.length,next:i=>qs[i]?graItem(qs[i]):null,done:(ok,n,p)=>{S.les[g.id]=Math.max(S.les[g.id]||0,p);save();return adapt("gra")},again:()=>go("lesson",id),exit:()=>go("lesson",id)});
+      run2()}
+    catch(e){busyBtn("ng",0);$("#ngm").textContent=genErr(e)}};
+};
+
+V.tal=()=>{const l=S.sec.tal;
+  app.innerHTML=head("tal",`در هر موقعیت، بهترین و طبیعی‌ترین جواب را انتخاب کن. ${sample?"در بخش «مکالمهٔ آزاد» هم می‌توانی خودت بنویسی یا با میکروفون حرف بزنی و Claude نقش طرف مقابل را بازی می‌کند و غلط‌هایت را به فارسی توضیح می‌دهد.":""}`)+
+  `<section class="band" style="--c:var(--tal)"><div class="wrap list"><button class="item" data-a="go" data-v="kb"><b style="font-size:19px">موقعیت‌های واقعی از کار من</b><span>جلسه با مدیر و پیام‌های اسلک؛ با Claude درباره‌شان مکالمه کن.</span><span class="st">${fa(KB.length+(S.kb||[]).length)} موقعیت</span></button>${T.filter(t=>t.lv===l).map(t=>{const s=S.tal[t.id];return `<button class="item" data-a="scen" data-v="${t.id}"><b style="font-size:19px">${esc(t.t)}</b><span class="en mut" style="text-align:left">${esc(t.turns[0][0])}</span><span class="st ${s>=.75?"done":""}">${s==null?"شروع نشده":fa(Math.round(s*100))+"٪"}</span></button>`}).join("")}</div></section>`;
+};
+V.scen=id=>{const sc=T.find(x=>x.id===id);
+  app.innerHTML=`<section class="band shead" style="--c:var(--tal);--on:#16171d"><div class="wrap"><button class="ghost" data-a="go" data-v="tal">→ موقعیت‌ها</button><h1>${esc(sc.t)}</h1><p class="en" style="text-align:left">${esc(sc.en)}</p></div></section>
+  <section class="band" style="--c:var(--tal);--on:#16171d"><div class="wrap list">
+   <button class="item" id="m1"><b style="font-size:19px">تمرین با گزینه</b><span>طرف مقابل حرف می‌زند، تو بهترین جواب را انتخاب می‌کنی.</span></button>
+   ${sample?`<button class="item" id="m2"><b style="font-size:19px">مکالمهٔ آزاد با Claude</b><span>خودت جواب بنویس یا بگو؛ بعد از هر جمله، اصلاح و توضیح فارسی می‌گیری.</span></button>`:""}
+  </div></section>`;
+  const run=()=>quiz({k:"tal",name:sc.t,total:()=>sc.turns.length,next:i=>{const t=sc.turns[i];return t?talkItem(t):null},
+    done:(ok,n,p)=>{S.tal[sc.id]=Math.max(S.tal[sc.id]||0,p);save();return adapt("tal")},again:run,exit:()=>go("scen",id)});
+  $("#m1").onclick=run;if($("#m2"))$("#m2").onclick=()=>chat(sc);
+};
+function chat(sc){
+  const l=S.sec.tal,log=[{r:"them",t:sc.turns[0][0]}],scores=[];let wait=false,pend=null;
+  const addFa=m=>{if(!sample||m.f)return;trans(m.t).then(f=>{if(f){m.f=f;draw()}}).catch(()=>{})};addFa(log[0]);
+  const draw=()=>{const c=$("#chat");c.innerHTML="";log.forEach(m=>{const d=document.createElement("div");
+      if(m.r==="note"){d.className="note";if(m.c){const e=document.createElement("span");e.className="en";e.textContent="✓ "+m.c;d.append(e)}
+        [["g","گرامر"],["w","کلمه"]].forEach(([k,lab])=>{(m[k]||[]).forEach(x=>{const r=document.createElement("span");r.className="fix";const t=document.createElement("b");t.textContent=lab;const a=document.createElement("s");a.className="en";a.textContent=x.wrong||"";const b2=document.createElement("span");b2.className="en ok2";b2.textContent=x.right||"";const y=document.createElement("small");y.textContent=x.fa||"";r.append(t,a,b2,y);d.append(r)})});const f=document.createElement("span");f.textContent=m.t;d.append(f)}
+      else{d.className="msg "+m.r;const s=document.createElement("span");s.className="en";s.textContent=m.t;d.append(s);if(m.r==="them"){const b=document.createElement("button");b.className="mini";b.innerHTML=SPK;b.setAttribute("aria-label","پخش");b.onclick=()=>say(m.t,"chat");d.append(b);if(m.f){const t=document.createElement("span");t.className="trl";t.textContent=m.f;d.append(t)}}}
+      c.append(d)});if(wait){const d=document.createElement("div");d.className="msg them mut";d.textContent="…";c.append(d)}
+      if(pend){const d=document.createElement("div");d.className="note rep";d.innerHTML=`<b>حالا جملهٔ درست را بلند بگو یا بنویس:</b><span class="en">${esc(pend.c)}</span><span class="row" style="gap:8px"><button class="mini" id="rpS" aria-label="پخش">${SPK}</button><button class="ghost" id="rpK">رد شدن</button></span>`;c.append(d);d.querySelector("#rpS").onclick=()=>say(pend.c,1);d.querySelector("#rpK").onclick=()=>{const r=pend;pend=null;next(r)}}
+      c.scrollTop=c.scrollHeight};
+  const next=r=>{const m={r:"them",t:r.reply||""};log.push(m);draw();say(m.t,"chat");addFa(m)};
+  app.innerHTML=`<section class="band shead" style="--c:var(--tal);--on:#16171d"><div class="wrap"><button class="ghost" id="bk">→ برگشت</button><h1>${esc(sc.t)}${sc.coach?"":" · مکالمهٔ آزاد"}</h1><p>به انگلیسی جواب بده. اگر جمله‌ات ایراد داشت، اول نسخهٔ درست را تکرار می‌کنی و بعد طرف مقابل جواب می‌دهد. اگر کلمه‌ای را بلد نبودی، فارسی بنویس.</p></div></section>
+  <section class="band" style="--c:var(--tal);--on:#16171d"><div class="wrap lesson"><div class="chat" id="chat"></div>
+  <div class="comp"><textarea id="msg" rows="2" placeholder="Write your answer…"></textarea>${dict?`<button class="btn alt mic" id="mic" aria-label="میکروفون">${MIC.replace("<svg","<svg style='width:22px;height:22px;fill:currentColor'")}</button>`:""}<button class="btn" id="send">ارسال</button></div>
+  <div class="row"><button class="btn alt" id="fin">پایان و نمره</button><span class="mut" id="err"></span></div></div></section>`;
+  $("#bk").onclick=()=>sc.coach?go("home"):sc.kb?go("kb"):go("scen",sc.id);draw();say(log[0].t,"chat");
+  if($("#mic"))$("#mic").onclick=()=>{if($("#mic").classList.contains("on")){dict.stop().catch(()=>{})}else{dict.start().catch(e=>{$("#err").textContent=e&&e.code==="not_granted"?"اجازهٔ میکروفون داده نشد؛ تایپ کن.":"میکروفون شروع نشد، دوباره امتحان کن."})}};
+  const send=async()=>{const ta=$("#msg"),txt=ta.value.trim();if(!txt||wait)return;ta.value="";
+    if(pend){const sc2=lcs(pend.c,txt).score;log.push({r:"me",t:txt});if(sc2>=.75){const r=pend;pend=null;log.push({r:"note",c:"",t:"عالی! درست تکرار کردی."});next(r)}else{pend.tries=(pend.tries||0)+1;log.push({r:"note",c:"",t:pend.tries>=2?"اشکالی ندارد، ادامه می‌دهیم.":"هنوز کمی فرق دارد. یک بار دیگر با دقت بگو."});if(pend.tries>=2){const r=pend;pend=null;next(r)}else{draw();say(pend.c,1)}}return}
+    log.push({r:"me",t:txt});wait=true;draw();
+    const tr=log.filter(m=>m.r!=="note").map(m=>(m.r==="me"?"Learner: ":"Partner: ")+m.t).join("\n");
+    const persona=sc.coach?`${CTX} You are Sara, a warm, natural English speaking coach and friendly colleague. Talk like a real person: react to what the learner says, share a short opinion or small detail about yourself sometimes, ask one follow-up question. Topics: their QA work, their day, plans, anything they bring up. The learner is a Persian speaker at CEFR level ${LV[l]}; use simple, natural spoken English for that level, 1-3 short sentences. Keep the conversation close to the learner's real work situations below (QA testing, tickets, bugs, deployments, talking with their manager and developers), like a colleague would, and move naturally between them.`:`${CTX} You are a friendly English conversation partner (a colleague, developer or manager) for this Persian-speaking learner at CEFR level ${LV[l]}.`;const prompt=`${persona} Their goal: ${GOALS.find(g=>g[0]===S.goal)[1]}. Role-play this scenario and stay in role: ${sc.en}${kbCtx(sc.en+" "+txt)}\nKeep your replies to 1-2 short, simple sentences, using language suitable for ${LV[l]}, and keep the conversation going with a question when natural. If the learner writes in Persian (or mixes Persian), put the English way to say it in "corrected" and encourage them in "fa" to say it in English.\n\nConversation so far:\n${tr}\n\nReply ONLY with JSON: {"reply":"your next line in English","corrected":"the learner's last message rewritten in correct, natural English, or empty string if it was already correct and natural","fa":"one or two short sentences of feedback in Persian on the learner's last message (grammar, word choice, naturalness); brief praise if it was good","score":integer 0-10,"grammar":[up to 3 items {"wrong":"the wrong part of their sentence","right":"the correct form","fa":"very short reason in Persian"} for grammar mistakes only, [] if none],"words":[up to 3 items {"wrong":"a word or phrase they used that is wrong or unnatural","right":"a better word or two-word phrase a native speaker would use","fa":"very short reason in Persian"}, [] if none]}`;
+    try{let r;if(sample.json)r=await sample.json(prompt,{modelTier:"quick",cache:false});else{const x=await sample(prompt,{cache:false});r=JSON.parse(x.text.match(/\{[\s\S]*\}/)[0])}
+      wait=false;const cor=String(r.corrected||"").trim();const arr=x=>Array.isArray(x)?x.filter(o=>o&&o.wrong&&o.right).slice(0,3).map(o=>({wrong:String(o.wrong).slice(0,80),right:String(o.right).slice(0,80),fa:String(o.fa||"").slice(0,120)})):[];log.push({r:"note",c:cor,t:r.fa||"",g:arr(r.grammar),w:arr(r.words)});if(typeof r.score==="number")scores.push(r.score);$("#err").textContent="";
+      if(cor&&lcs(cor,txt).score<.9){pend={c:cor,reply:r.reply||"",tries:0};draw();say(cor,1)}else next(r)}
+    catch(e){wait=false;log.pop();ta.value=txt;draw();$("#err").textContent=e&&e.code==="rate_limited"?"کمی صبر کن و دوباره بفرست.":e&&e.code==="not_granted"?"اجازهٔ استفاده از Claude داده نشد.":"جواب نیامد؛ دوباره بفرست."}};
+  $("#send").onclick=send;$("#msg").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+  $("#fin").onclick=()=>{const n=scores.length;if(!n)return sc.coach?go("home"):sc.kb?go("kb"):go("scen",sc.id);const avg=scores.reduce((a,b)=>a+b,0)/n/10;
+    if(!sc.kb&&!sc.coach)S.tal[sc.id]=Math.max(S.tal[sc.id]||0,avg);S.hist.unshift({t:Date.now(),k:"tal",ok:Math.round(avg*n),n,name:sc.t+" (آزاد)"});addXP(n*6);
+    app.innerHTML=`<section class="band"><div class="qz sum" style="--c:var(--tal)"><div class="big">${fa(Math.round(avg*100))}٪</div><h2>${fa(n)} جمله گفتی. آفرین!</h2>${adapt("tal")}<div class="row" style="justify-content:center"><button class="btn alt" data-a="go" data-v="tal">بازگشت</button></div></div></section>`};
+}
+
+V.lis=()=>{const l=S.sec.lis,d=S.lis[l+"d"],p=S.lis[l+"p"];
+  app.innerHTML=head("lis","گوش بده و بنویس، یا یک متن کوتاه را بشنو و به سؤال‌ها جواب بده. دکمهٔ «آهسته» را هر چند بار خواستی بزن.")+
+  `<section class="band" style="--c:var(--lis)"><div class="wrap list">
+   <button class="item" id="m1"><b style="font-size:19px">دیکته (۵ جمله)</b><span>جمله را می‌شنوی و تایپ می‌کنی؛ کلمه‌هایی که جا انداختی مشخص می‌شوند.</span><span class="st ${d>=.7?"done":""}">${d==null?"شروع نشده":"بهترین نتیجه "+fa(Math.round(d*100))+"٪"}</span></button>
+   ${sample?`<button class="item" id="m3"><b style="font-size:19px">متن تازه از Claude</b><span>هر بار یک داستان یا گزارش کوتاهِ جدید در سطح تو، با ۳ سؤال.</span><span class="st" id="m3m"></span></button>`:""}
+   <button class="item" id="m2"><b style="font-size:19px">درک مطلب</b><span>یک متن کوتاه می‌شنوی و به ۳ سؤال جواب می‌دهی.</span><span class="st ${p>=.7?"done":""}">${p==null?"شروع نشده":"بهترین نتیجه "+fa(Math.round(p*100))+"٪"}</span></button>
+  </div></section>`;
+  const dic=()=>{const ss=shuf(L[l].d);quiz({k:"lis",name:"دیکته",total:()=>ss.length,next:i=>ss[i]?{k:"dict",lab:"گوش بده و دقیقاً همان را بنویس",say:ss[i],tr:ss[i],auto:1,mis:{k:"lis",t:"dict",s:ss[i]}}:null,done:(ok,n,pc)=>{S.lis[l+"d"]=Math.max(S.lis[l+"d"]||0,pc);save();return adapt("lis")},again:dic,exit:()=>go("lis")})};
+  const pas=(P0)=>{const P=P0&&P0.p?P0:L[l];let shown=false;
+    quiz({k:"lis",name:"درک مطلب",total:()=>P.q.length,
+      pre:()=>`<div class="passage"><div class="spk" style="margin:0"><button id="pp">${SPK} پخش متن</button><button class="s2" id="ps">آهسته</button><button class="s2" id="pt">${shown?"پنهان کردن متن":"نمایش متن"}</button></div>${shown?`<p class="en" style="margin-top:10px">${esc(P.p)}</p>`:""}</div>`,
+      bind:()=>{$("#pp").onclick=()=>say(P.p);$("#ps").onclick=()=>say(P.p,1);$("#pt").onclick=()=>{shown=!shown;const b=$(".passage");b.querySelector("p")?.remove();if(shown){const e=document.createElement("p");e.className="en";e.style.marginTop="10px";e.textContent=P.p;b.append(e)}$("#pt").textContent=shown?"پنهان کردن متن":"نمایش متن"}},
+      next:i=>{const q=P.q[i];return q?{k:"mc",lab:"اول متن را گوش بده، بعد جواب بده",q:esc(q[0]),qen:1,opts:q.slice(1),oen:1,ans:q[1],tr:q[0]+"\n"+q[1],mis:{k:"lis",t:"pas",p:P.p,q}}:null},
+      done:(ok,n,pc)=>{S.lis[l+"p"]=Math.max(S.lis[l+"p"]||0,pc);save();return `<div class="adapt" style="text-align:left"><p class="en">${esc(P.p)}</p></div>`+adapt("lis")},again:()=>pas(P),exit:()=>go("lis")})};
+  $("#m1").onclick=dic;$("#m2").onclick=()=>pas();
+  if($("#m3"))$("#m3").onclick=async()=>{const m=$("#m3"),st=$("#m3m");if(m.disabled)return;m.disabled=true;st.textContent="Claude دارد می‌سازد…";
+    try{const r=await gen(`${CTX} Write a new short listening text (${[50,70,90,110,130][l]} words) for this Persian-speaking learner at CEFR level ${LV[l]}: a realistic QA work situation (a bug, a retest, a stand-up update, a release, a payment or booking problem). Use vocabulary and grammar typical of ${LV[l]}. Then write 3 comprehension questions, each with three short answer options where only the first is correct. Reply ONLY with JSON: {"p":"the text","q":[{"q":"question","o":["correct","wrong","wrong"]}]}`);
+      const P={p:String(r&&r.p||"").slice(0,1500),q:(r&&Array.isArray(r.q)?r.q:[]).filter(q=>q&&typeof q.q==="string"&&Array.isArray(q.o)&&q.o.length===3&&q.o.every(x=>typeof x==="string")&&new Set(q.o).size===3).map(q=>[q.q,...q.o])};
+      if(P.p.length<40||!P.q.length)throw 0;pas(P)}
+    catch(e){m.disabled=false;st.textContent=genErr(e)}};
+};
+
+/* ---------- global clicks ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a==="go")go(v);
+  else if(a==="say")say(v);
+  else if(a==="pick"){setAll(+v);go("home")}
+  else if(a==="setlv"){S.sec[b.dataset.k]=+v;S.level=overall();save();go(b.dataset.k)}
+  else if(a==="voice"){S.voice=v;save();go("home");say("Hi! Let's practise your English for work today.")}
+  else if(a==="rate"){S.rate=+v;save();go("home");say("Hi! Let's practise your English for work today.")}
+  else if(a==="deck"){S.deck=v;save();go("voc")}
+  else if(a==="lesson")go("lesson",v);
+  else if(a==="scen")go("scen",v)});
+
+/* ---------- boot ---------- */
+const AKEY="eng-api-key",AMOD="eng-api-model";
+const apiKey=()=>{try{return localStorage.getItem(AKEY)||""}catch(e){return ""}};
+const apiModel=()=>{try{return localStorage.getItem(AMOD)||"claude-haiku-5-5"}catch(e){return "claude-haiku-5-5"}};
+let _cl=null;
+const client=async()=>{if(_cl)return _cl;const {default:Anthropic}=await import("https://esm.sh/@anthropic-ai/sdk");_cl=new Anthropic({apiKey:apiKey(),dangerouslyAllowBrowser:true});return _cl};
+const mkSample=()=>{if(!apiKey())return null;
+  const ask=async(prompt)=>{const c=await client();let r;
+    try{r=await c.messages.create({model:apiModel(),max_tokens:4000,output_config:{effort:"low"},messages:[{role:"user",content:prompt}]})}
+    catch(e){const st=e&&e.status;const err=new Error("api");err.code=st===429?"rate_limited":st===401||st===403?"not_granted":"failed";throw err}
+    if(r.stop_reason==="refusal"){const err=new Error("refusal");err.code="failed";throw err}
+    return {text:r.content.filter(b=>b.type==="text").map(b=>b.text).join("")}};
+  const f=(p,o)=>ask(p);f.json=async(p,o)=>{const x=await ask(p+"\n\nReply with the JSON object only.");return JSON.parse(x.text.match(/\{[\s\S]*\}/)[0])};return f};
+const use=n=>Promise.resolve(n==="sample"?mkSample():null);
+const start=d=>{if(d&&d.v)S=Object.assign(blank(),d);go("home")};
+try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
+const h=window.claude?.hot;if(h&&h.ready)h.ready(start);else start(h?.data??{});
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+use("tts").then(t=>{tts=t||null});
+use("sample").then(s=>{sample=s||null;if(sample&&(cur[0]==="tal"||cur[0]==="scen"))go(cur[0],cur[1])});
+use("dictation").then(d=>{if(!d)return;dict=d;
+  try{dict.onFinal(({text})=>{const ta=$("#msg");if(ta)ta.value=(ta.value+" "+text).trim()});
+    dict.onState(({state})=>{const m=$("#mic");if(m)m.classList.toggle("on",state==="listening")})}catch(e){}});
+(async()=>{try{const [db,us]=await Promise.all([use("db"),use("user")]);if(!db||!us)return;
+  try{const tm=setTimeout(()=>{},10000);db.doc("feed/work").onSnapshot(sn=>{clearTimeout(tm);const d=sn.exists?sn.data():null;feedW=(d&&Array.isArray(d.words)?d.words:[]).filter(okW).map(w=>[w[0].trim(),w[1].slice(0,80),w[2].slice(0,160)]);if(cur[0]==="voc")go("voc")},()=>{})}catch(e){}
+  const id=await us.id();if(!id)return;ref=db.collection("data/users/"+id).doc("progress");
+  const r=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(0),10000))]);
+  const v=r&&typeof r.data==="function"?r.data():r;
+  $("#sync").textContent="پیشرفتت در حساب Claude ذخیره می‌شود و روی هر دستگاهی که وارد شوی ادامه پیدا می‌کند.";
+  if(v&&v.v&&(v.u||0)>(S.u||0)){S=Object.assign(blank(),v);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}go("home")}else if(S.level!=null)push()}catch(e){}})();
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body>
+</html>
